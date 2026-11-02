@@ -26,6 +26,10 @@ export const ERROR_WORDS_DE: ErrorWords = {
     "Ein Abschnitt dieser Seite ist beim Rendern fehlgeschlagen. Alles darum " +
     "herum ist intakt — was folgt, ist der Teil, der nicht angekommen ist.",
 
+  rootLede:
+    "Der Rahmen, in dem diese Site jede Seite rendert, ist fehlgeschlagen. " +
+    "Es gibt keinen Header, keinen Footer und keine Navigation mehr — nur diese Seite.",
+
   digestNote:
     "Der Digest benennt den Fehler, nicht diesen Besuch — zwei Menschen, die " +
     "auf denselben stoßen, lesen dieselbe Kennung.",

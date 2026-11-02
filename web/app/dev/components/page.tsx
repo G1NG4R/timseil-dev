@@ -598,6 +598,16 @@ export default function GalleryPage() {
               retry={retryLine(30, 2, 5)}
             />
           </div>
+          <div className="gal-case">
+            {/* What app/[lang]/error.tsx and app/global-error.tsx print. The
+                digest is an example of the shape; a real one comes from Next. */}
+            <span className="gal-case-label">a render failure, with its digest</span>
+            <ErrorPanel source="web" status={500} statusText="render failed" digest="3607776593" />
+          </div>
+          <div className="gal-case">
+            <span className="gal-case-label">a render failure nobody named</span>
+            <ErrorPanel source="web" status={undefined} statusText="render failed" digest={null} />
+          </div>
         </div>
       </section>
 

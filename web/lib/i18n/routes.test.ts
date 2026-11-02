@@ -93,6 +93,7 @@ void test("infrastructure paths are never given a language", () => {
   // handler. Without "dev" in RESERVED it is rewritten to /en/dev/components,
   // which does not exist — a 404 whose cause is two files away from its symptom.
   assert.equal(rewriteTarget("/dev/components"), null);
+  assert.equal(rewriteTarget("/drill/root"), null);
   assert.equal(rewriteTarget("/api/health"), null);
   assert.equal(rewriteTarget("/favicon.svg"), null);
   assert.equal(rewriteTarget("/robots.txt"), null);
