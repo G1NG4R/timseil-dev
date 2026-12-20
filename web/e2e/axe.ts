@@ -35,7 +35,7 @@ export const CARRIED = [
       "violation; the fix is a design decision about a row the Chrome sheet draws " +
       "at 11 px, not a CSS edit, and M6 is where it lands. The same carry also " +
       "covers the chrome's 9.5 px text links — the language links on /de at every " +
-      "width, the footer's legal links at 1024 — which are #529, also M6.",
+      "width, the footer's legal links at 1024 — which are issue 529, also M6.",
   },
 ] as const;
 
