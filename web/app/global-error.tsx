@@ -9,13 +9,10 @@
 // failure to happen twice.
 //
 // IT BRINGS ITS OWN STYLES, the same way app/global-not-found.tsx does, because
-// none of the root layout's imports reach a document that replaces it.
-//
-// chrome.css IS IN THE LIST WITHOUT ANY CHROME TO STYLE, and leaving it out
-// broke every other page. The bundler merges sheets that several entries share
-// into one chunk, and a list that skipped chrome.css let layout.css land ahead
-// of it on /about: the 900 switch stopped firing, measured by the sweeps. The
-// order below has to stay the root layout's order with holes, never a new one.
+// none of the root layout's imports reach a document that replaces it. No
+// chrome.css, since there is no chrome. The order is the root layout's with
+// holes: the sweeps are what notice when shared sheets change places, and
+// app/drill/[mode]/layout.tsx records the one time they did.
 //
 // THE THEME IS READ, NOT INHERITED. ThemeScript writes `data-theme` before React
 // exists, on an <html> this file throws away; React does not run a <script> it
