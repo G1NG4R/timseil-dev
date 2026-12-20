@@ -143,8 +143,8 @@ test("the way out goes home", async ({ page }) => {
 
 // THE CARRIED LIST APPLIES HERE TOO, and finding that out is what moved it into
 // e2e/axe.ts. This page inherits the real footer, so it inherits the footer's
-// own open finding: the seven theme swatches are 11 px to a mouse (#257, carried
-// with a date). What the run proved is that the 500 adds nothing of its own —
+// own open findings: the seven theme swatches are 11 px to a mouse (#257) and the
+// legal links are 9.5 px high (#529), both under one carried rule with a date. What the run proved is that the 500 adds nothing of its own —
 // every node axe flagged at 1024 was in the footer, none was on this page.
 test("the 500 has no accessibility violations of its own", async ({ page }) => {
   await page.goto(ERROR_IN_A_HOLE);
