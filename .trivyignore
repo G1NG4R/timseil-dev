@@ -13,7 +13,24 @@
 # purpose. That is a higher bar than "no patch exists yet" and this file must
 # stay short.
 
-# No entry today. The last one -- CVE-2026-14456, openssl in node:24-alpine --
-# expired on 2026-09-23 and was answered the way its own note said to answer
-# it: the digest was bumped, not the date.
+# The previous one -- CVE-2026-14456, openssl in node:24-alpine -- expired on
+# 2026-09-23 and was answered the way its own note said to answer it: the
+# digest was bumped, not the date.
+
+# CVE-2026-124747 -- busybox, heap overflow in wget resuming an FTP transfer.
+# Fixed in 1.38.0-r12; the web image carries 1.38.0-r9.
+#
+# It needs busybox wget to resume a download from an FTP server. The only wget
+# in the web image is its HEALTHCHECK (web/Dockerfile): `--spider` against
+# http://127.0.0.1:3000/healthz, a fixed HTTP address on loopback, no FTP and
+# no `-c`. Nothing in the container builds a wget command from input.
+#
+# WHY WE DO NOT SIMPLY UPGRADE. Measured 2026-12-20: the alpine 3.25 repository
+# has 1.38.0-r13, but the current node:24-alpine digest (deb5d667, built
+# 2026-12-16) still carries r9. There is no node image to bump to. `apk
+# upgrade busybox` in the runner stage was rejected for the reason #201 gave:
+# the digest pin would no longer describe the image. ADR 0026.
+#
+# Four weeks, as before. When this goes red, bump the digest first.
+CVE-2026-124747 exp:2027-01-17
 
