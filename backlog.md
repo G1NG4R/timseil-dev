@@ -12,6 +12,47 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## Abnahme H13b · 25.12.2026 — die 500 steht in Produktion, und ihre Auslöser sind zu
+
+**H13b läuft in Produktion** (`bc03179`, `v0.48.0`), gemessen auf `2a3d766`,
+ab 19:41Z. Die Root-500 selbst lässt sich dort nicht auslösen und soll es auch
+nicht: ihr Beleg bleibt das e2e-Rig, die Abnahme prüft die geschlossene Tür.
+
+```
+make check-deployed REF=2a3d766    8 Behauptungen grün, 1 nur auf dem Host fragbar
+11 Seiten, en und de               200
+/drill/root /drill/closed /drill/x 404, ohne den Text der absichtlichen Ausnahme
+/error-drill/render                404
+/dev/components                    404
+/about bei 793 px                  scrollWidth = clientWidth, Menü per Klick offen,
+                                   alle 9 Ziele im Menü am Mittelpunkt erreichbar
+Konsole                            drei Kanarienvögel, sonst kein Fehler
+```
+
+### Die drei Tausche vom 25.12.: zwei sauber, einer mit der 503 des Postgres-Wechsels
+
+Der dritte (`2a3d766`: #532, #525) lief ohne Aussetzer: 1202 von 1202 je Pfad,
+Deploy-Job 19:39:54–19:40:33Z, danach acht von acht Lesungen auf dem neuen
+Commit. Die beiden davor stehen unten im Abschnitt „Abhängigkeiten".
+
+### Die Logs kommen nach dem Update in Grafana an
+
+Gelesen 19:29Z, Fenster acht Minuten: api 999, web 490, db 4 Zeilen, keine
+Fehlerzeile in api und web, alle sechs Prometheus-Ziele `up`. Damit ist auch
+Alloy 1.21 mit dem neuen Flag in Produktion belegt und nicht nur lokal.
+
+### Gefunden — #359 betrifft mehr Adressen, als das Issue nennt
+
+`/blog/kein-post` und `/work/kein-system` antworten 404 mit Nexts
+Fehlerdokument: rund 15 KB, kein Stylesheet, kein Text der Seite, in en und de.
+Genauso `/error-drill/render`. `/es/about` und `/blog/a/b` treffen dagegen keine
+Route und bekommen die gestaltete 404 in den Bytes. Der Unterschied ist also
+nicht der Status, sondern wer ihn vergibt: der Router oder `notFound()`.
+
+**Als Nächstes:** H13c — die 404 in den Bytes und im Chrome (#359, #358).
+
+---
+
 ## Abhängigkeiten · 25.12.2026 — zwei Updates, die Dependabot halb liefert
 
 ### Gefunden — Alloy 1.21 startet mit unserer Config nicht mehr (#517)
