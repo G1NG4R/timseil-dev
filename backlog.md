@@ -12,6 +12,33 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## Abhängigkeiten · 25.12.2026 — zwei Updates, die Dependabot halb liefert
+
+### Gefunden — Alloy 1.21 startet mit unserer Config nicht mehr (#517)
+
+`loki.write` mit eingeschaltetem WAL verlangt ab 1.21
+`--stability.level=experimental`. Lokal gegen das Image aus dem PR gemessen:
+ohne Flag „could not perform the initial load successfully", mit Flag bereit und
+alle fünf Komponenten gesund. In der CI von #517 war nur `check` rot, und zwar
+wegen der Versionsanzeige: **kein Job startet Alloy.** Die Release Notes haben
+es gesagt, nicht das Grün. Das Flag steht jetzt in `compose.yaml`.
+
+### Gefunden — Dependabot führt `make gen` nicht aus
+
+#517 und #531 waren rot mit „generated files are stale": die Versionsköpfe von
+sqlc und oapi-codegen und das Stack-Manifest hängen an den gebumpten Versionen.
+Der Handgriff: Branch holen, `make gen`, Commit obendrauf, normaler Push.
+Dependabot kann den Branch zwischendurch neu aufsetzen (bei #531 passiert),
+dann den Commit auf den neuen Stand übertragen statt zu forcen.
+
+### Gefunden — ein zitiertes Schlüsselwort schließt das Issue (#477)
+
+Der Text von #527 beschrieb nur, dass ein **späterer** PR das
+Phasen-Issue schließt. GitHub liest das Schlüsselwort, nicht den Satz: #477 war
+nach dem Merge zu und ist wieder offen.
+
+---
+
 ## H13b · 02.11.2026 — die 500 ohne Chrome, und ein Root-Layout, das fünfzehn Sweeps rot machte
 
 Erledigt aus „Verschoben aus H13a": `app/global-error.tsx`, das zweite
