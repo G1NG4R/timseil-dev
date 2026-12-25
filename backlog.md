@@ -37,6 +37,95 @@ Lockfile und meldet den Stand, der **nicht** läuft. Erkennbar ist es mit
 Unverändert seit H10a. Das Sprachmenü der Kopfzeile führt jetzt immerhin nach
 `/de` zurück; die fünf Rückwege im Inhalt führen weiter ins Englische.
 
+## Abnahme H13b · 25.12.2026 — die 500 steht in Produktion, und ihre Auslöser sind zu
+
+**H13b läuft in Produktion** (`bc03179`, `v0.48.0`), gemessen auf `2a3d766`,
+ab 19:41Z. Die Root-500 selbst lässt sich dort nicht auslösen und soll es auch
+nicht: ihr Beleg bleibt das e2e-Rig, die Abnahme prüft die geschlossene Tür.
+
+```
+make check-deployed REF=2a3d766    8 Behauptungen grün, 1 nur auf dem Host fragbar
+11 Seiten, en und de               200
+/drill/root /drill/closed /drill/x 404, ohne den Text der absichtlichen Ausnahme
+/error-drill/render                404
+/dev/components                    404
+/about bei 793 px                  scrollWidth = clientWidth, Menü per Klick offen,
+                                   alle 9 Ziele im Menü am Mittelpunkt erreichbar
+Konsole                            drei Kanarienvögel, sonst kein Fehler
+```
+
+### Die drei Tausche vom 25.12.: zwei sauber, einer mit der 503 des Postgres-Wechsels
+
+Der dritte (`2a3d766`: #532, #525) lief ohne Aussetzer: 1202 von 1202 je Pfad,
+Deploy-Job 19:39:54–19:40:33Z, danach acht von acht Lesungen auf dem neuen
+Commit. Die beiden davor stehen unten im Abschnitt „Abhängigkeiten".
+
+### Die Logs kommen nach dem Update in Grafana an
+
+Gelesen 19:29Z, Fenster acht Minuten: api 999, web 490, db 4 Zeilen, keine
+Fehlerzeile in api und web, alle sechs Prometheus-Ziele `up`. Damit ist auch
+Alloy 1.21 mit dem neuen Flag in Produktion belegt und nicht nur lokal.
+
+### Gefunden — #359 betrifft mehr Adressen, als das Issue nennt
+
+`/blog/kein-post` und `/work/kein-system` antworten 404 mit Nexts
+Fehlerdokument: rund 15 KB, kein Stylesheet, kein Text der Seite, in en und de.
+Genauso `/error-drill/render`. `/es/about` und `/blog/a/b` treffen dagegen keine
+Route und bekommen die gestaltete 404 in den Bytes. Der Unterschied ist also
+nicht der Status, sondern wer ihn vergibt: der Router oder `notFound()`.
+
+**Als Nächstes:** H13c — die 404 in den Bytes und im Chrome (#359, #358).
+
+---
+
+## Abhängigkeiten · 25.12.2026 — zwei Updates, die Dependabot halb liefert
+
+### Gefunden — Alloy 1.21 startet mit unserer Config nicht mehr (#517)
+
+`loki.write` mit eingeschaltetem WAL verlangt ab 1.21
+`--stability.level=experimental`. Lokal gegen das Image aus dem PR gemessen:
+ohne Flag „could not perform the initial load successfully", mit Flag bereit und
+alle fünf Komponenten gesund. In der CI von #517 war nur `check` rot, und zwar
+wegen der Versionsanzeige: **kein Job startet Alloy.** Die Release Notes haben
+es gesagt, nicht das Grün. Das Flag steht jetzt in `compose.yaml`.
+
+### Gefunden — Dependabot führt `make gen` nicht aus
+
+#517 und #531 waren rot mit „generated files are stale": die Versionsköpfe von
+sqlc und oapi-codegen und das Stack-Manifest hängen an den gebumpten Versionen.
+Der Handgriff: Branch holen, `make gen`, Commit obendrauf, normaler Push.
+Dependabot kann den Branch zwischendurch neu aufsetzen (bei #531 passiert),
+dann den Commit auf den neuen Stand übertragen statt zu forcen.
+
+### Gefunden — ein zitiertes Schlüsselwort schließt das Issue (#477)
+
+Der Text von #527 beschrieb nur, dass ein **späterer** PR das
+Phasen-Issue schließt. GitHub liest das Schlüsselwort, nicht den Satz: #477 war
+nach dem Merge zu und ist wieder offen.
+
+### Gefunden — `make prod` startet weniger, als `check-observability` prüft
+
+`make prod` nennt api, web, prometheus, loki und alloy; `node-exporter` und
+`postgres-exporter` hängen an niemandem und fehlen. Die Abnahme wird damit rot
+(`node=down, postgres=down, traefik=down`), das Runbook verspricht „alle zehn
+Dienste". Mit beiden Exportern von Hand: alle Ziele `up`, `pg_up=1`; `traefik`
+gibt es nur im Lab. So gemessen am 25.12. mit Alloy 1.21.3, Prometheus 3.13.5,
+Loki 3.7.9: Logs von sechs Diensten kommen an, Zeitstempel stimmen.
+
+### Gefunden — der Postgres-Tausch kostet eine 503, und er kam einen Deploy früher
+
+Zeuge ab 18:55:44Z: `/` 206 × 200, `/api/health` 205 × 200 und **1 × 503**, die
+162. Anfrage, also etwa 18:58:25Z. Der neue `db`-Container startete um
+18:58:25,9Z. Es ist also der Wechsel der Datenbank und **keine** Probe für #304,
+auch wenn die Form dieselbe ist: erst die Startzeiten lesen, dann zuordnen.
+
+Der Deploy hieß `1fe4940`, das neue Postgres-Image steht erst in `2eead89`. Das
+Panel klont den Kopf von `main`, nicht den Commit des Laufs: `IMAGE_TAG` und
+`compose.yaml` können aus verschiedenen Commits stammen. Der Folgetausch auf
+`6067611` lief ohne Aussetzer: 922 von 922 je Pfad.
+
+---
+
 ## H13b · 02.11.2026 — die 500 ohne Chrome, und ein Root-Layout, das fünfzehn Sweeps rot machte
 
 Erledigt aus „Verschoben aus H13a": `app/global-error.tsx`, das zweite
