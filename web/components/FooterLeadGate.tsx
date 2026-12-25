@@ -2,9 +2,9 @@
 // answer is a function of the path, and the path is a client hook.
 "use client";
 
-import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { useChromePath } from "@/components/ChromePath";
 import { footerVariant } from "@/lib/chrome";
 
 /**
@@ -22,5 +22,5 @@ import { footerVariant } from "@/lib/chrome";
  * itself — and a forgotten one is a silently wrong page no test can see.
  */
 export function FooterLeadGate({ children }: { children: ReactNode }) {
-  return footerVariant(usePathname()) === "long" ? children : null;
+  return footerVariant(useChromePath()) === "long" ? children : null;
 }

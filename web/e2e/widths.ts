@@ -518,18 +518,11 @@ export const ABOUT_SWITCHES = [1080, 900, 720] as const;
 export const NOT_FOUND_DRAWN_WIDTHS = [1440, 390] as const;
 
 /**
- * Where the 404 changes shape. TWO OF THE FOUR — and the ABSENCE IS THE
- * MEASUREMENT here, in a way it is on no other page.
+ * Where the 404 changes shape. THREE OF THE FOUR.
  *
- * EVERY OTHER PAGE HAS 900, and 900 is the chrome: `["button", "chromeHead",
- * "nav"]` is the same triple in home, work, about and blog-index. This page has
- * no chrome to switch. `app/global-not-found.tsx` renders outside every layout,
- * `SiteHeader` and `SiteFooter` read `next/root-params`, and there is no route
- * here to read a parameter from — so the header simply is not in the document
- * at any width. ADR 0044's objection to an error page without a footer has been
- * written down twice; this is the first line that MEASURES it. The day the
- * chrome arrives, this list grows a 900 and the sweep says so before anyone
- * remembers to look.
+ * 900 is the chrome, the same `["button", "chromeHead", "nav"]` triple as on
+ * every other page. It was missing here until H13c, because this document
+ * rendered without a header at any width (#358, ADR 0073).
  *
  * 1080 is `.nf-main`, which this page inherits rather than declares — it joined
  * `.hero, .cs-spec, .cs-prob, .cs-arch` in layout.css's single-column rule in
@@ -548,7 +541,7 @@ export const NOT_FOUND_DRAWN_WIDTHS = [1440, 390] as const;
  * narrows its margin there for every page at once, and layout.sweep.spec.ts
  * checks that once rather than eleven times.
  */
-export const NOT_FOUND_SWITCHES = [1080, 720] as const;
+export const NOT_FOUND_SWITCHES = [1080, 900, 720] as const;
 
 /**
  * Where the 500 changes shape, measured on both of its documents in H13b.

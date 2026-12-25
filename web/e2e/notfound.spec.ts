@@ -25,11 +25,9 @@ import { expect, test } from "@playwright/test";
 
 import { MOUNTED_ROUTES } from "../lib/notfound/mounted";
 import { parseMs } from "../lib/scramble";
+import { TAGS, carriedRules } from "./axe";
 import { NOT_FOUND_REGIONS, settled } from "./streaming";
 import { NOT_FOUND } from "./widths";
-
-/** WCAG 2.2 AA, the same set a11y.spec.ts sweeps the real routes with. */
-const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test("an address that resolves to nothing answers 404", async ({ page }) => {
   const response = await page.goto(NOT_FOUND);
@@ -39,7 +37,22 @@ test("an address that resolves to nothing answers 404", async ({ page }) => {
 
 // Four shapes of missing, because they take four different paths through the
 // router and only one of them is the obvious one.
-for (const path of ["/no-such-address", "/de/no-such-address", "/es/about", "/a/b/c"]) {
+//
+// AND FOUR MORE THAT MATCH A ROUTE AND NAME NOTHING (#359). `/blog/[slug]` is a
+// route, so the router called these found and the page's own `notFound()` was
+// served as Next's error document. lib/notfound/missing.ts sends them here.
+const MISSING = [
+  "/no-such-address",
+  "/de/no-such-address",
+  "/es/about",
+  "/a/b/c",
+  "/blog/no-such-entry",
+  "/de/blog/no-such-entry",
+  "/work/no-such-system",
+  "/de/work/no-such-system",
+];
+
+for (const path of MISSING) {
   test(`${path} answers 404 and carries the page`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
@@ -48,15 +61,38 @@ for (const path of ["/no-such-address", "/de/no-such-address", "/es/about", "/a/
     const html = (await response?.text()) ?? "";
     expect(html).toContain("SIGNAL");
     expect(html).toContain("MOUNTED ROUTES");
+    expect(html, "the page is raw markup").toMatch(/rel="stylesheet"/);
   });
 }
 
-test("the response carries a stylesheet, so the page is not raw markup", async ({ page }) => {
-  const response = await page.goto(NOT_FOUND);
-  const html = (await response?.text()) ?? "";
-
-  expect(html).toMatch(/rel="stylesheet"/);
+test("an entry that exists is not taken for a missing one", async ({ request }) => {
+  for (const path of ["/work/timseil-dev", "/de/work/timseil-dev", "/work", "/blog"]) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
 });
+
+// THE CHROME READS THE ADDRESS IN THE BROWSER, and this document was prerendered
+// without one. Where the two disagree React throws the server's markup away and
+// draws the page again — with LOG lit and the long footer under a 404. The page
+// looks finished either way, so the error itself is what is asserted.
+for (const path of ["/blog/no-such-entry", "/de/work/no-such-system", "/de/about/x"]) {
+  test(`${path} hydrates with the chrome CHR.01 gives a 404`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto(path);
+    await settled(page, NOT_FOUND_REGIONS);
+    // The clock renders only in the browser, so a time in it means hydrated.
+    await expect(page.locator("footer")).toContainText(/UTC \d\d:\d\d/);
+
+    expect(errors).toEqual([]);
+    await expect(page.locator('header .nav-link[aria-current="page"]')).toHaveCount(0);
+    await expect(page.locator("footer .foot-lead")).toHaveCount(0);
+    // The way into another language is its homepage: this address has no other.
+    await expect(page.locator('header a[href="/de"]')).toHaveCount(1);
+    await expect(page.locator('a[href*="_not-found"]')).toHaveCount(0);
+  });
+}
 
 test("the router trace names the address that was asked for", async ({ page }) => {
   await page.goto(NOT_FOUND);
@@ -115,13 +151,12 @@ test("five ways out, and the trace counts the same five", async ({ page }) => {
 });
 
 // ADR 0044: the footer is "der einzige Weg zu PRIVACY und IMPRINT von einer
-// Fehlerseite aus", and this page cannot render the real footer. The two links
-// it renders by hand instead are what that ADR is owed.
+// Fehlerseite aus". Until H13c this page drew the two links by hand.
 test("privacy and imprint stay reachable from the error page", async ({ page }) => {
   await page.goto(NOT_FOUND);
 
-  await expect(page.locator('.nf-legal a[href$="/privacy"]')).toHaveCount(1);
-  await expect(page.locator('.nf-legal a[href$="/imprint"]')).toHaveCount(1);
+  await expect(page.locator('footer a[href$="/privacy"]')).toHaveCount(1);
+  await expect(page.locator('footer a[href$="/imprint"]')).toHaveCount(1);
 });
 
 // H11 builds the game. Until then the surface says so, and `[SOON]` rather than
@@ -253,5 +288,7 @@ test("the accessibility sweep is clean", async ({ page }) => {
 
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
 
-  expect(results.violations).toEqual([]);
+  // The page carries the site's footer since H13c, and with it the two carries
+  // axe.ts already dates for that footer.
+  expect(results.violations.filter((v) => !carriedRules.has(v.id))).toEqual([]);
 });

@@ -263,13 +263,22 @@ test.describe("targets a finger has to hit", () => {
     await page.goto(NOT_FOUND);
     const targets = await measure(page, "main");
 
-    // Nine and not ten: two ways out, five mounted routes, PRIVACY and IMPRINT —
-    // and REPLAY GLITCH absent. The count is the assertion that says so, because
-    // `tooSmall` on a page whose one small control is hidden would be green
-    // either way. This is the number that moves the day the 720 rule is dropped,
-    // or the day the real footer arrives.
-    expect(targets.length, "the 404 drew a different number of controls").toBe(9);
+    // Seven and not eight: two ways out and five mounted routes — and REPLAY
+    // GLITCH absent. The count is the assertion that says so, because `tooSmall`
+    // on a page whose one small control is hidden would be green either way. This
+    // is the number that moves the day the 720 rule is dropped. It was nine until
+    // H13c, when PRIVACY and IMPRINT moved from a hand-drawn row to the footer.
+    expect(targets.length, "the 404 drew a different number of controls").toBe(7);
     expect(tooSmall(targets), report(targets)).toEqual([]);
+
+    const footer = await measure(page, "footer");
+    expect(footer.map((target) => target.label)).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/privacy/i),
+        expect.stringMatching(/imprint/i),
+      ]),
+    );
+    expect(tooSmall(footer), report(footer)).toEqual([]);
   });
 
   // H13, AND IT IS THE SAME BLIND SPOT H6b AND H10b BOTH WROTE DOWN: a page that

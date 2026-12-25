@@ -5,8 +5,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
+import { useChromePath } from "@/components/ChromePath";
 import { localeHref, localeOf, stripLocale } from "@/lib/i18n/routes";
 
 /**
@@ -24,7 +24,7 @@ import { localeHref, localeOf, stripLocale } from "@/lib/i18n/routes";
  * a way home. English keeps `/`, because English carries no prefix.
  */
 export function Wordmark() {
-  const pathname = usePathname();
+  const pathname = useChromePath();
   const atHome = stripLocale(pathname) === "/";
 
   return (

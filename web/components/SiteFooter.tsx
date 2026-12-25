@@ -4,7 +4,7 @@
 import { FooterLead } from "@/components/FooterLead";
 import { FooterLeadGate } from "@/components/FooterLeadGate";
 import { FooterMeta } from "@/components/FooterMeta";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import type { RouteDictionary } from "@/lib/i18n/messages";
 
 /**
  * The footer, in the two versions CHR.01 assigns.
@@ -17,15 +17,15 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
  * Long: `/`, `/work`, `/blog`, `/blog/:slug`, `/about`.
  * Short: the case studies, `/contact`, the legal pages, and the 404.
  */
-export async function SiteFooter() {
-  const { messages, textLang } = await getDictionary();
+export function SiteFooter({ dictionary }: { dictionary: RouteDictionary }) {
+  const { messages, textLang } = dictionary;
 
   return (
     <footer className="foot col" lang={textLang}>
       <FooterLeadGate>
         <FooterLead channel={messages.channel} respond={messages.respond} />
       </FooterLeadGate>
-      <FooterMeta />
+      <FooterMeta dictionary={dictionary} />
     </footer>
   );
 }

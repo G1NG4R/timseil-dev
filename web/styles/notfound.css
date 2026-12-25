@@ -438,29 +438,3 @@
   letter-spacing: var(--ls-label);
   color: var(--dim);
 }
-
-/* ADR 0044's two links, and the reason they are a `<p>` rather than a footer:
-   `app/global-not-found.tsx` renders outside every layout, so the real footer —
-   which needs a route parameter to know its language — cannot run there. The
-   ADR's objection to an error page without one stands, and this is the smallest
-   honest answer to it: the two pages that have to stay reachable, and nothing
-   pretending to be the rest of the footer. */
-.nf-legal {
-  display: flex;
-  gap: var(--s-20);
-  margin: var(--s-56) 0 0;
-  padding-block-start: var(--s-20);
-  border-block-start: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: var(--t-mono-10);
-  letter-spacing: var(--ls-label);
-}
-
-.nf-legal a {
-  color: var(--dim);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .nf-legal a:hover { color: var(--acc) }
-}

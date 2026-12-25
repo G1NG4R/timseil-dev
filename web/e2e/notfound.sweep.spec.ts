@@ -6,9 +6,8 @@
  * the root layout on every other page and by `app/global-not-found.tsx` itself
  * on this one; layout.sweep.spec.ts checks it once against the sheet's table.
  *
- * WHAT IS: this page's own fingerprint and its own edge list — which is two
- * switches and not three, because this page has no chrome to switch. widths.ts
- * says what that absence is worth.
+ * WHAT IS: this page's own fingerprint and its own edge list — three switches
+ * since H13c gave it the chrome, which is where the 900 comes from.
  */
 import { expect, test } from "@playwright/test";
 
@@ -42,6 +41,9 @@ const PROBES: readonly Probe[] = [
   { key: "status", kind: "computed", selector: ".nf-status", prop: "font-size" },
   { key: "lede", kind: "computed", selector: ".nf-lede", prop: "font-size" },
   { key: "log", kind: "computed", selector: ".nf-log", prop: "font-size" },
+  { key: "chromeHead", kind: "computed", selector: ".head", prop: "height" },
+  { key: "nav", kind: "computed", selector: ".nav-desktop", prop: "display" },
+  { key: "button", kind: "computed", selector: ".nav-button", prop: "display" },
 ];
 
 /**
@@ -58,6 +60,8 @@ const SWITCH_MOVES: Record<number, string[]> = {
   // same edge rather than jumping wherever `auto-fit` happened to jump — both
   // are that file's standing rule: "Kein Bauteil bekommt seinen eigenen Wert."
   1080: ["main", "routes"],
+  // The chrome switches to the menu button, ADR 0044. Nothing of the page's own.
+  900: ["button", "chromeHead", "nav"],
   // SEVEN COMPONENTS ON ONE EDGE, which is the same rule read the other way
   // round: not one of them got an edge of its own. The display step falls 108 →
   // 58 (#247), REPLAY GLITCH goes away, the ways out stack full width, the
@@ -68,7 +72,7 @@ const SWITCH_MOVES: Record<number, string[]> = {
 };
 
 test.describe("the 404 changes shape only where it is allowed to", () => {
-  test("every edge between 1440 and 390 is one of the two", async ({ page }) => {
+  test("every edge between 1440 and 390 is one of the three", async ({ page }) => {
     await page.goto(NOT_FOUND);
 
     const found = await edges(page, PROBES);
