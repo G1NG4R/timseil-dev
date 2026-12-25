@@ -772,7 +772,7 @@ services:
           memory: 192M
 
   alloy:
-    image: grafana/alloy:v1.20.1@sha256:2aa2099af76c0098d4af7a4d6e48f86cb66dc1a000222ad927a1c67c6542d13f
+    image: grafana/alloy:v1.21.3@sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4
     restart: unless-stopped
     command:
       - run
@@ -782,6 +782,9 @@ services:
       # names this port — so the pairing with expose: below is held by nothing
       # but this comment and tools/check-observability.sh.
       - --server.http.listen-addr=0.0.0.0:12345
+      # Since Alloy 1.21 a loki.write with its WAL on does not load without this,
+      # and ops/alloy/config.alloy says why the WAL is on.
+      - --stability.level=experimental
       - --storage.path=/var/lib/alloy/data
       - /etc/alloy/config.alloy
     # No networks: key. Alloy writes inward and nobody outside this stack asks
