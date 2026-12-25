@@ -18,13 +18,15 @@
  * A drill with only the tidy answer would have proved half of this.
  */
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 import { ERROR_WORDS } from "../lib/errors/words";
 import { ERROR_WORDS_DE } from "../lib/errors/words.de";
 
+import { THEME_KEY } from "../lib/theme";
+
 import { TAGS, carriedRules } from "./axe";
-import { ERROR_BEFORE_FIRST_BYTE, ERROR_IN_A_HOLE } from "./widths";
+import { ERROR_BEFORE_FIRST_BYTE, ERROR_IN_A_HOLE, ERROR_IN_THE_ROOT } from "./widths";
 
 /** The same drill, one language segment over. Built from the constant rather
  *  than typed again, so the drill's path stays in one place. */
@@ -209,4 +211,100 @@ test("the French 500 is English and the block says so", async ({ page }) => {
 
   await expect(page.locator(".er-lede")).toHaveText(ERROR_WORDS.lede);
   await expect(page.getByRole("button", { name: ERROR_WORDS.retry })).toBeVisible();
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// H13b · the failure no `error.tsx` can catch
+
+/** Puts a value in the visitor's storage before the first byte arrives. */
+async function storing(page: Page, value: string): Promise<void> {
+  await page.addInitScript(
+    ([key, stored]) => {
+      localStorage.setItem(key, stored);
+    },
+    [THEME_KEY, value] as const,
+  );
+}
+
+test("a root layout that throws answers 500, and the page is not in the bytes", async ({ page }) => {
+  const response = await page.goto(ERROR_IN_THE_ROOT);
+  const body = await (response?.text() ?? Promise.resolve(""));
+
+  expect(response?.status()).toBe(500);
+  expect(body).toContain('id="__next_error__"');
+  expect(body).not.toContain("RENDER FAILED");
+  expect(body).not.toContain("deliberate failure");
+});
+
+// The chrome is the part that broke, so it is not drawn again — and the lede
+// says so rather than repeating the in-chrome sentence that "everything around
+// it is intact".
+test("global-error draws the 500 without the chrome, and says why", async ({ page }) => {
+  await page.goto(ERROR_IN_THE_ROOT);
+
+  await expect(page.locator(".er-head")).toHaveText("RENDER FAILED");
+  await expect(page.locator(".er-lede")).toHaveText(ERROR_WORDS.rootLede);
+  await expect(page.locator("header")).toHaveCount(0);
+  await expect(page.locator("footer")).toHaveCount(0);
+  await expect(page).toHaveTitle("500 — render failed");
+});
+
+test("the root 500 spends one alert moment and prints what it measured", async ({ page }) => {
+  await page.goto(ERROR_IN_THE_ROOT);
+
+  await expect(page.locator('[data-tone="alert"]')).toHaveCount(1);
+
+  const lines = page.locator('[data-tone="alert"] .st-log > li');
+  await expect(lines.nth(0)).toHaveText("web: 500 render failed");
+  await expect(lines.last()).toHaveText(/^digest: \d+(@E\d+)?$/);
+});
+
+// THE THEME HAS TO BE CARRIED BY HAND. ThemeScript is not in this document and
+// would not run if it were; global-error reads `ts.theme` itself.
+test("the visitor's palette survives the root failure", async ({ page }) => {
+  await storing(page, "latte");
+  await page.goto(ERROR_IN_THE_ROOT);
+  await expect(page.locator(".er-head")).toBeVisible();
+
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "latte");
+});
+
+// THE BROKEN CASE: a value nobody shipped. It must land on Terminal Noir — no
+// attribute — exactly as THEME_SNIPPET does, not be written through.
+test("a palette the visitor invented lands on Terminal Noir", async ({ page }) => {
+  await storing(page, "solarized");
+  await page.goto(ERROR_IN_THE_ROOT);
+  await expect(page.locator(".er-head")).toBeVisible();
+
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /./);
+});
+
+test("try again in the root makes a second attempt", async ({ page }) => {
+  await page.goto(ERROR_IN_THE_ROOT);
+  await expect(page.locator(".er-head")).toBeVisible();
+
+  const refetched = page.waitForRequest((request) => request.url().includes(ERROR_IN_THE_ROOT));
+  await page.getByRole("button", { name: "TRY AGAIN" }).click();
+  await refetched;
+
+  await expect(page.locator(".er-head")).toHaveText("RENDER FAILED");
+});
+
+test("the drill's other modes are not failures", async ({ page }) => {
+  for (const mode of ["closed", "no-such-mode"]) {
+    const response = await page.goto(`/drill/${mode}`);
+    expect(response?.status(), mode).toBe(404);
+  }
+});
+
+test("the root 500 has no accessibility violations", async ({ page }) => {
+  await page.goto(ERROR_IN_THE_ROOT);
+  await expect(page.locator(".er-head")).toBeVisible();
+
+  const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const report = results.violations
+    .map((v) => `    ${v.id} (${v.impact ?? "no impact stated"}) — ${v.help}`)
+    .join("\n");
+
+  expect(results.violations, `\n${report}\n`).toEqual([]);
 });

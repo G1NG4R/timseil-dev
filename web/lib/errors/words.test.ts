@@ -45,10 +45,10 @@ describe("the words of a client component cost what they say they cost", () => {
   });
 });
 
-describe("the five sentences in German", () => {
+describe("the six sentences in German", () => {
   it("fills every one of them, and none of them with the English", () => {
     const keys = Object.keys(ERROR_WORDS) as (keyof typeof ERROR_WORDS)[];
-    assert.equal(keys.length, 5);
+    assert.equal(keys.length, 6);
 
     for (const key of keys) {
       assert.notEqual(ERROR_WORDS_DE[key].trim(), "", key);

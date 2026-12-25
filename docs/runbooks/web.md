@@ -875,9 +875,23 @@ der Fund aus H13, nicht eine Bequemlichkeit:
 
 | Adresse | Status | was man sieht |
 |---|---|---|
-| `/error-drill/render` | **500** | 21 Zeichen Klartext. **Keine** Seite — der Wurf kam vor dem ersten Byte |
+| `/error-drill/render` | **500** | Nexts `__next_error__`-Dokument, die gestaltete 500 erst nach der Hydration (bis 16.3.8: 21 Zeichen Klartext). Der Wurf kam vor dem ersten Byte |
 | `/error-drill/stream` | **200** | die gestaltete 500, in der echten Chrome. Die Form, die jede echte Seite hat |
 | `/error-drill/closed` | 404 | der gebackene Ersatzmodus, der nie wirft |
+| `/drill/root` | **500** | ein Root-Layout wirft. `app/global-error.tsx` ersetzt das ganze Dokument: die 500 **ohne** Chrome, Palette aus `ts.theme` (H13b) |
+| `/drill/closed` | 404 | wie oben, der gebackene Modus |
+
+`/drill/root` liegt **außerhalb** von `app/[lang]/`, weil `error.tsx` das Layout
+neben sich nicht umschließt — ein Wurf im echten Root-Layout stünde vor jeder
+Seite. `app/drill/[mode]/layout.tsx` ist deshalb ein zweites Root-Layout, und
+`drill` steht in `RESERVED`, sonst schreibt der Proxy es auf `/en/drill/...` um.
+Beim Wurf schreibt `onRequestError` dieselbe ERROR-Zeile wie bei den anderen
+Modi, mit `digest`, `request_id` und `trace_id` — gemessen am Produktionsbuild.
+
+**Das Drill-Layout importiert nichts, was CSS erzeugt — auch nicht
+`app/fonts.ts`.** Mit dem `next/font`-Import darin landete `layout.css` auf
+`/about` vor `about.css` und `case.css`, und fünfzehn Breiten-Sweeps wurden rot.
+Die Seite wird nie gezeichnet, sie braucht keine Schrift.
 
 Die zweite Zeile ist der Normalfall: unter Cache Components liest jede echte
 Seite ihre Daten in einem Suspense-Loch, die Hülle ist dann längst raus, und der
