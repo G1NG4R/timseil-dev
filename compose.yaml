@@ -782,6 +782,9 @@ services:
       # names this port — so the pairing with expose: below is held by nothing
       # but this comment and tools/check-observability.sh.
       - --server.http.listen-addr=0.0.0.0:12345
+      # Since Alloy 1.21 a loki.write with its WAL on does not load without this,
+      # and ops/alloy/config.alloy says why the WAL is on.
+      - --stability.level=experimental
       - --storage.path=/var/lib/alloy/data
       - /etc/alloy/config.alloy
     # No networks: key. Alloy writes inward and nobody outside this stack asks
