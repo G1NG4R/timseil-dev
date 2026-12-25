@@ -175,6 +175,11 @@ export const NOT_FOUND = "/no-such-address";
 export const ERROR_BEFORE_FIRST_BYTE = "/error-drill/render";
 export const ERROR_IN_A_HOLE = "/error-drill/stream";
 
+/** H13b. The failure `error.tsx` cannot catch: a root layout that throws, so
+ *  app/global-error.tsx replaces the whole document. Outside `app/[lang]/` on
+ *  purpose — app/drill/[mode]/layout.tsx says why. */
+export const ERROR_IN_THE_ROOT = "/drill/root";
+
 /**
  * The two widths the Blog Post sheet draws.
  *
@@ -544,3 +549,19 @@ export const NOT_FOUND_DRAWN_WIDTHS = [1440, 390] as const;
  * checks that once rather than eleven times.
  */
 export const NOT_FOUND_SWITCHES = [1080, 720] as const;
+
+/**
+ * Where the 500 changes shape, measured on both of its documents in H13b.
+ *
+ * ONE EDGE, AND IT IS THE CHROME'S. The H13a backlog expected three — 1080,
+ * 900, 720 — by analogy with pages that have a two-column row and a display
+ * step. This page has neither: error.css draws no grid, and `.er-head` sets its
+ * own size, so layout.css's bare `h1` step to 34 at 720 never reaches it. What
+ * is left is `["button", "chromeHead", "nav"]`, the same triple every page with
+ * a header has. Whether the headline should take the 720 step is a design
+ * question the State Language sheet does not answer; backlog.md, H13b.
+ */
+export const ERROR_SWITCHES = [900] as const;
+
+/** And none at all where the chrome is the part that failed. */
+export const ROOT_ERROR_SWITCHES = [] as const;

@@ -9,14 +9,14 @@
 // no server parent between it and the router.
 //
 // So the choice was between shipping 806 lines of dictionary onto every route
-// in the app, or holding this page's five sentences where only this page reads
+// in the app, or holding this page's six sentences where only this page reads
 // them. This is the second one, and it costs about 400 bytes.
 //
 // THAT MADE THIS PAGE ENGLISH UNTIL U8a, and the note it carried said what the
 // bill would be: "When P6 fills a language it will cost something, and the
 // backlog says so rather than this file pretending otherwise." U8 filled German
 // and the bill arrived. It is paid here rather than in the dictionary — the
-// five sentences get a second language the same way the About page's prose
+// six sentences get a second language the same way the About page's prose
 // does, as a bundle, and `lib/i18n/bundle.ts` exists precisely so that a client
 // component can resolve one without importing a catalogue.
 //
@@ -49,6 +49,10 @@ export const ERROR_WORDS = {
     "A section of this page failed while rendering. Everything around it is " +
     "intact — what follows is the part that did not arrive.",
 
+  rootLede:
+    "The frame this site renders every page inside failed, so there is no " +
+    "header, footer or navigation to fall back on — only this page.",
+
   // The honest limit of the identifier, on the page rather than only in the
   // ADR. The digest is a hash of the message and the stack, so it names the
   // FAULT and not the visit.
@@ -69,7 +73,7 @@ export const ERROR_WORDS = {
   home: "RETURN TO ROOT",
 } as const;
 
-/** The five sentences, as a shape a second language has to fill. */
+/** The six sentences, as a shape a second language has to fill. */
 export type ErrorWords = { readonly [K in keyof typeof ERROR_WORDS]: string };
 
 /** The error page's words, per language. Registered in lib/i18n/complete.ts. */

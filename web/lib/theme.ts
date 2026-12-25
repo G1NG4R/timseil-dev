@@ -113,3 +113,21 @@ export function storeTheme(id: ThemeId | null): void {
     // of it. Failing the click over that would be the worse trade.
   }
 }
+
+/**
+ * The palette the visitor chose, read where the snippet cannot run.
+ *
+ * app/global-error.tsx is that place: it replaces the root layout's document
+ * after the fact, React does not execute a `<script>` it inserts, and none of
+ * the site's styles reach it on their own (error.md, "Good to know"). So the
+ * error page reads the key itself. Same whitelist, same `try` — a throw here
+ * would turn the error page into a second error.
+ */
+export function storedTheme(storage: Pick<Storage, "getItem">): ThemeId | null {
+  try {
+    const value = storage.getItem(THEME_KEY);
+    return isThemeId(value) ? value : null;
+  } catch {
+    return null;
+  }
+}

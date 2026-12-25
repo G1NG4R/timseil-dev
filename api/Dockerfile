@@ -12,7 +12,7 @@
 # refuses a bare tag here so the rule is enforced rather than remembered.
 
 # --------------------------------------------------------------------- build
-FROM golang:1.26-alpine@sha256:9ce231b28998b32e116927c61aa5c406183061d4f3f2d61b292c88e7f6bdf7ca AS build
+FROM golang:1.26-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe AS build
 
 WORKDIR /src
 
@@ -53,7 +53,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
 #
 # Nothing is installed on top. If a future phase seems to need a package here,
 # what it actually needs is a different base image and an ADR saying so.
-FROM gcr.io/distroless/static:nonroot@sha256:e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3
+FROM gcr.io/distroless/static:nonroot@sha256:18f4cc26c9ffa7f20a359298be7deadac5c607c8e03a02b8119f1a5fc2f82c99
 
 COPY --from=build /out/api /api
 

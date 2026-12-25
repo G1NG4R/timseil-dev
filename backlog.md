@@ -12,6 +12,46 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## H13b · 02.11.2026 — die 500 ohne Chrome, und ein Root-Layout, das fünfzehn Sweeps rot machte
+
+Erledigt aus „Verschoben aus H13a": `app/global-error.tsx`, das zweite
+Root-Layout `app/drill/[mode]` als Auslöser, `drill` in `RESERVED`, die
+Palette aus `ts.theme` (`storedTheme` in `lib/theme.ts`, derselbe Whitelist wie
+das Snippet), der Breiten-Sweep der 500 und zwei Galerie-Fälle mit und ohne
+Digest. `/drill/root` gemessen am Produktionsbuild: **500**, Nexts
+`__next_error__`-Dokument, die Seite nicht in den Bytes; `onRequestError`
+schreibt die ERROR-Zeile mit `digest`, `request_id`, `trace_id`.
+
+### Gefunden — ein Font-Import in einem dritten Root-Layout verschiebt die CSS-Chunks
+
+Mit `fontVariables` aus `app/fonts.ts` im Drill-Layout landete `layout.css` auf
+`/about` **vor** `about.css` und `case.css`. Fünfzehn Sweeps rot, auf `main` im
+selben Baum 26 von 26 grün. Halbiert: ohne `app/drill/` grün, ohne
+`global-error.tsx` rot, Drill-Layout ohne Font-Import grün — mit und ohne
+`chrome.css` in `global-error.tsx`. Das Drill-Layout trägt jetzt weder Styles
+noch Schrift, Kommentar dort, Runbook `web.md`. Kein Test prüft die
+Chunk-Reihenfolge direkt; die Sweeps haben es gefangen, und das reicht als
+Auslöser-Regel — keine neue Prüfregel.
+
+### Gefunden — die 500 hat eine Kante, nicht drei
+
+Erwartet waren 1080 · 900 · 720. Gemessen: im Chrome **nur 900** (das Chrome
+selbst), in der Root-500 **keine**. `.er-head` setzt `--t-disp-52` per Klasse
+und schlägt damit die `h1`-Stufe auf 34 bei 720 aus `layout.css`; bei 390 bricht
+„RENDER FAILED" um, ohne Überlauf (gemessen: `scrollWidth` = `clientWidth`).
+Ob die Überschrift die mobile Stufe mitnehmen soll wie `.nf-display`, ist eine
+Gestaltungsfrage — das State-Language-Blatt zeichnet keine Seite. **Tim
+fragen**, nicht ungefragt bauen. Der Sweep hält den gemessenen Stand fest.
+
+### Gefunden — ein lokaler Build ohne `DEV_GALLERY=1` backt die Galerie als 404
+
+Die Galerie entscheidet zur Build-Zeit. Wer nur `next start` mit dem Flag
+startet, bekommt 404 auf `/dev/components` und jeden `gallery.*`-Test rot. Das
+Rig setzt `webServer.env` für Build und Start zugleich; von Hand heißt das
+`DEV_GALLERY=1 DEV_ERROR_DRILL=1 npm run build`.
+
+---
+
 ## Triage · 24.10.2026 — der Plan steht im Tracker, und jedes offene Issue hat eine Phase
 
 Jede verbleibende Phase des Build-Plans hat jetzt ihr eigenes Issue (Label

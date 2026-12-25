@@ -59,12 +59,17 @@ export const LOCALE_NAMES: Record<Locale, string> = {
  *  `/en/dev/components`, which is not a route — the gallery would answer 404 in
  *  development for a reason that looks nothing like its cause. It carries no
  *  language for the same reason `healthz` carries none: nobody reads it as
- *  prose. ADR 0049. */
+ *  prose. ADR 0049.
+ *
+ *  `drill` is the second such page and has the same reason: H13b's root-layout
+ *  failure needs a root layout of its own, and one under `app/[lang]/` would
+ *  not be a root layout. */
 const RESERVED = new Set([
   "_next",
   "api",
   "healthz",
   "dev",
+  "drill",
   "favicon.svg",
   "favicon.ico",
   "robots.txt",

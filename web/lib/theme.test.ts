@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-import { THEME_IDS, THEME_KEY, THEME_SNIPPET, isThemeId } from "./theme.ts";
+import { THEME_IDS, THEME_KEY, THEME_SNIPPET, isThemeId, storedTheme } from "./theme.ts";
 
 interface Element {
   dataset: { theme?: string };
@@ -96,4 +96,34 @@ void test("blocked storage costs the theme, not the page", () => {
     });
   });
   assert.equal(documentElement.dataset.theme, undefined);
+});
+
+// H13b. The root-layout error page reads the key in React rather than in the
+// snippet, and it has to agree with the snippet on all three answers.
+void test("storedTheme gives back a palette, Noir, or Noir when storage refuses", () => {
+  const holding = (value: string | null) => ({ getItem: (): string | null => value });
+
+  for (const id of THEME_IDS) assert.equal(storedTheme(holding(id)), id);
+  assert.equal(storedTheme(holding(null)), null);
+  assert.equal(storedTheme(holding("solarized")), null);
+  assert.equal(storedTheme(holding("noir")), null);
+  assert.equal(
+    storedTheme({
+      getItem: (): string => {
+        throw new Error("SecurityError");
+      },
+    }),
+    null,
+  );
+});
+
+void test("storedTheme asks for the one key and no other", () => {
+  const asked: string[] = [];
+  storedTheme({
+    getItem: (key: string): string | null => {
+      asked.push(key);
+      return null;
+    },
+  });
+  assert.deepEqual(asked, [THEME_KEY]);
 });
