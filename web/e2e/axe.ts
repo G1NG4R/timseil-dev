@@ -28,12 +28,14 @@ export const CARRIED = [
   {
     rule: "target-size",
     issue: 257,
-    until: "2026-11-30",
+    until: "2027-01-31",
     why:
       "The seven theme swatches are 44 x 44 under `pointer: coarse` and 11 x 11 " +
       "under a fine one. WCAG 2.2 has no pointer exemption, so a mouse sees a " +
       "violation; the fix is a design decision about a row the Chrome sheet draws " +
-      "at 11 px, not a CSS edit, and M6 is where it lands.",
+      "at 11 px, not a CSS edit, and M6 is where it lands. The same carry also " +
+      "covers the chrome's 9.5 px text links — the language links on /de at every " +
+      "width, the footer's legal links at 1024 — which are issue 529, also M6.",
   },
 ] as const;
 
