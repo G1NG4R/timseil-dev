@@ -46,11 +46,17 @@ Dienste". Mit beiden Exportern von Hand: alle Ziele `up`, `pg_up=1`; `traefik`
 gibt es nur im Lab. So gemessen am 25.12. mit Alloy 1.21.3, Prometheus 3.13.5,
 Loki 3.7.9: Logs von sechs Diensten kommen an, Zeitstempel stimmen.
 
-### Gefunden — eine 503 im Tausch zu `1fe4940` (#304)
+### Gefunden — der Postgres-Tausch kostet eine 503, und er kam einen Deploy früher
 
 Zeuge ab 18:55:44Z: `/` 206 × 200, `/api/health` 205 × 200 und **1 × 503**, die
-162. Anfrage, also etwa 18:58:25Z. Das Gate lief 18:58:15 → 18:58:43Z: die 503
-liegt **im** Tausch, dieselbe Form wie die früheren Proben an #304.
+162. Anfrage, also etwa 18:58:25Z. Der neue `db`-Container startete um
+18:58:25,9Z. Es ist also der Wechsel der Datenbank und **keine** Probe für #304,
+auch wenn die Form dieselbe ist: erst die Startzeiten lesen, dann zuordnen.
+
+Der Deploy hieß `1fe4940`, das neue Postgres-Image steht erst in `2eead89`. Das
+Panel klont den Kopf von `main`, nicht den Commit des Laufs: `IMAGE_TAG` und
+`compose.yaml` können aus verschiedenen Commits stammen. Der Folgetausch auf
+`6067611` lief ohne Aussetzer: 922 von 922 je Pfad.
 
 ---
 
