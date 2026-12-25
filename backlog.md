@@ -37,6 +37,21 @@ Der Text von #527 beschrieb nur, dass ein **späterer** PR das
 Phasen-Issue schließt. GitHub liest das Schlüsselwort, nicht den Satz: #477 war
 nach dem Merge zu und ist wieder offen.
 
+### Gefunden — `make prod` startet weniger, als `check-observability` prüft
+
+`make prod` nennt api, web, prometheus, loki und alloy; `node-exporter` und
+`postgres-exporter` hängen an niemandem und fehlen. Die Abnahme wird damit rot
+(`node=down, postgres=down, traefik=down`), das Runbook verspricht „alle zehn
+Dienste". Mit beiden Exportern von Hand: alle Ziele `up`, `pg_up=1`; `traefik`
+gibt es nur im Lab. So gemessen am 25.12. mit Alloy 1.21.3, Prometheus 3.13.5,
+Loki 3.7.9: Logs von sechs Diensten kommen an, Zeitstempel stimmen.
+
+### Gefunden — eine 503 im Tausch zu `1fe4940` (#304)
+
+Zeuge ab 18:55:44Z: `/` 206 × 200, `/api/health` 205 × 200 und **1 × 503**, die
+162. Anfrage, also etwa 18:58:25Z. Das Gate lief 18:58:15 → 18:58:43Z: die 503
+liegt **im** Tausch, dieselbe Form wie die früheren Proben an #304.
+
 ---
 
 ## H13b · 02.11.2026 — die 500 ohne Chrome, und ein Root-Layout, das fünfzehn Sweeps rot machte
