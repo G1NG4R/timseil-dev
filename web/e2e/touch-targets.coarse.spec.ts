@@ -210,6 +210,9 @@ test.describe("targets a finger has to hit", () => {
   // three rows the corpus happened to hold, and the first entry after U2 is one.
   test("the homepage's own controls are at least 44 x 44", async ({ page }) => {
     await page.goto("/");
+    // React reveals a streamed region after `load`, and until then the waiting
+    // panel stands where the exit link will be: one control short (#429).
+    await expect(page.locator("main .st-wait")).toHaveCount(0);
     const targets = await measure(page, "main");
 
     expect(targets.length, "no interactive element found on the homepage").toBe(
