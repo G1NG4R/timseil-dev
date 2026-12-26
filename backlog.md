@@ -28,6 +28,10 @@ schreibt der Server beim Rendern. Volle Browser-Suite: 3224 bestanden,
   er misst jetzt ihre Höhe. Gesehen hat es erst der Screenshot.
 - **`toContainText` findet auch Verstecktes.** Wer prüft, welche von zwei
   Beschriftungen gilt, braucht `toBeVisible`.
+- **Lokal grün, in der CI dreimal rot, und das Terminal war es nicht.** Auf
+  langsamer CPU wachsen die Abschnitte darunter erst nach `load`, und der Test
+  nahm sein „vorher" davor. `settled()` fehlte. Mit sechsfach gedrosselter CPU
+  fällt die alte Fassung in 11 von 18 Läufen durch, die neue in keinem von 18.
 
 ### Offen
 

@@ -6,6 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { TAGS, carriedRules } from "./axe";
+import { HOME_REGIONS, settled } from "./streaming";
 
 const NARROW = 720;
 
@@ -38,6 +39,10 @@ test.describe("below 720", () => {
 
 test.describe("from 720 on", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < NARROW, "there is no input below 720");
+
+  test.beforeEach(async ({ page }) => {
+    await settled(page, HOME_REGIONS);
+  });
 
   test("the frame says what can be typed and no longer says later", async ({ page }) => {
     await expect(page.locator(".term-bar .term-hint").first()).toBeVisible();
