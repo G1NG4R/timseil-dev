@@ -169,7 +169,7 @@ Kollidiert eine Phase mit einer Invariante, gewinnt die Invariante.
 | **TypeScript** | `5.x`, `strict` | Next.js ist vollständig auf TS ausgelegt: eigene Typen für Router, Metadata, Route Handler, Server Components; in 16 sind Routen typisiert. `strict` ist Pflicht — Invariante 1 lebt von `strictNullChecks`. |
 | **React** | 19.2 (Canary-Kanal) | Nicht selbst pinnen, Next bestimmt. |
 | **Tailwind** | `4.3.x` | CSS-first, Tokens über `@theme`. |
-| **GSAP · Lenis · Motion** | aktuell | GSAP orchestriert, Lenis scrollt, Motion macht Zustandsübergänge. |
+| **Bewegung** | CSS | Keine Bibliothek: `animation-timeline: view()` und Keyframes (ADR 0084, 0085). |
 | **Playwright** | aktuell | E2E, Visual Regression, A11y. |
 
 ### 2.2 Backend
@@ -1315,9 +1315,8 @@ Beleg; was begründet, warum es das System gibt, braucht einen Autor.
 **Die dokumentierte Falle:** der dekodierte Text muss der Komponente gehören, die ihn anzeigt. Teilt die Headline den Render-Zyklus mit dem Init-Log, wird ihr Textknoten mitten im Scramble ersetzt und der Endzustand erscheint nie. **Verbindlich bleiben die 640 ms**, nicht der Prototyp-Workaround bei 1700 ms.
 *Fertig wenn:* CLS = 0, zweiter Besuch startet im Ruhezustand.
 
-**I2 · Scroll-Choreografie, Lenis & Fallbacks** — Header-Wipes `entry 12%`, Row-Stagger 60 ms, Graph-Fill 12 ms/Spalte, Parallax 0.4×/0.15×, Sticky Spec-Rail. Scroll-gekoppelte Moves laufen rückwärts, zeitbasierte nicht. `animation-timeline: view()` in `@supports` gekapselt (Firefox unterstützt es nicht), `animation-fill-mode: both` für den Endzustand, GSAP ScrollTrigger als Pin-Fallback. **Lenis muss ScrollTrigger füttern** (`ScrollTrigger.update` im Lenis-Callback), sonst kämpfen beide um die Scroll-Position.
-*Das ist ein einziges Integrationsproblem — getrennt gebaut, garantiert es Nacharbeit.*
-*Fertig wenn:* Firefox zeigt alles vollständig und benutzbar; `prefers-reduced-motion` schaltet Lenis und alle Bewegung ab.
+**I2 · Scroll-Choreografie & Fallbacks** — Header-Wipes `entry 12%` → `38%`, Trainingszeilen und Graph blenden beim Eintreten ein, Sticky Spec-Rail. Alles in CSS mit `animation-timeline: view()`, in `@supports` gekapselt; der Endzustand ist der Normalzustand. **Geändert am 26.12.2026 (ADR 0085):** ohne Lenis, GSAP, Pin, Parallaxe und Hochzählen.
+*Fertig wenn:* ein Browser ohne `view()` zeigt alles vollständig und benutzbar; `prefers-reduced-motion` schaltet alle Bewegung ab; am Seitenende bleibt nichts halb verdeckt.
 
 **I3 · Ambient-Ebene** ⟶ *nach Launch* — CSS/Canvas-2D bei 6 %. Kein WebGL (Kapitel 3).
 *Fertig wenn:* 60 fps auf gedrosseltem Mittelklasse-Handy.

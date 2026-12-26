@@ -1035,3 +1035,24 @@ html[data-boot~="graph"] .upl-cols {
 @keyframes boot-corner { from { opacity: 0; transform: scale(1.5) } }
 @keyframes boot-line { from { opacity: 0; transform: translateY(3px) } }
 @keyframes boot-column { from { transform: scaleY(.06) } }
+
+/* ── Scroll moves, I2 ───────────────────────────────────────────────────────
+   Every range ends at `entry 100%`, the moment the element is wholly in view.
+   A later end would leave a row half faded at the foot of a page that cannot
+   scroll any further. ADR 0085.                                              */
+@supports (animation-timeline: view()) {
+  .trn-row {
+    animation: row-enter var(--e-wipe) backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+
+  .upl-cols {
+    transform-origin: bottom;
+    animation: ts-wipe steps(var(--cols)) backwards, boot-column linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+@keyframes row-enter { from { opacity: .28; transform: translateY(14px) } }

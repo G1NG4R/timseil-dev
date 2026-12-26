@@ -46,6 +46,10 @@ test("the evidence line is readable without touching anything", async ({ page })
   for (let i = 0; i < 5; i++) {
     const line = lines.nth(i);
     await expect(line).toBeVisible();
+    await line.evaluate(async (el) => {
+      el.scrollIntoView({ block: "center" });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
 
     // Opacity is the thing the inventory would have dimmed, so opacity is what
     // is read — on the line and on every box between it and the row, because a

@@ -12,6 +12,38 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## I2 · 26.12.2026 — Scrollen deckt auf, und am Seitenende bleibt nichts halb verdeckt
+
+#479, ADR 0085. Nur CSS, keine neue Abhängigkeit, kein neuer Wert in `tokens.css`.
+Trainingszeilen und Graph blenden beim Eintreten ein, die Abschnittsköpfe folgen
+jetzt dem Bereich des Blattes. Volle Browser-Suite:
+3180 bestanden, 57 übersprungen.
+
+### Gefunden
+
+- **Der Druck hätte blasse Zeilen gezeigt.** Papier scrollt nicht, also blieb
+  alles unterhalb des Bildes bei Deckkraft .28. Druck schaltet Bewegung jetzt ab,
+  mit Test.
+- **Ein Test kann den nächsten zu Fall bringen.** `page.route` mit `route.fetch`
+  lief über das Testende hinaus, und rot wurde ein Test in `work.spec.ts`. Wer
+  Antworten umschreibt, endet mit `page.unrouteAll({ behavior: "wait" })`.
+- **axe beurteilt den Kontrast der Trainingszeilen nicht.** Es meldet
+  19 Stellen als unentschieden, wegen des Verlaufs im Hintergrund. Mit
+  abgeschalteter Bewegung sind es genauso viele, I2 ändert daran nichts.
+
+### Offen
+
+- In einem echten Firefox lief I2 nicht. Geprüft ist Chromium mit unerfüllbarer
+  `@supports`-Bedingung.
+
+## Abnahme I1 · 26.12.2026 — live, `d5fb82c`, `v0.50.0`
+
+Zeuge 1034 von 1034 auf `/`, `/work` und `/api/health`; `check-deployed`
+8 Behauptungen grün; zehn von zehn Lesungen mit derselben Startzeit. Erster
+Besuch: alle Stufen in Reihenfolge, CLS 0, LCP 1248 ms bei 1440 und 1080 ms bei
+390, je eine Messung. Zweiter Besuch ohne Sequenz. Klick, Taste und Scrollen
+beenden sie in 25 bis 57 ms. LCP über 4G ist nicht gemessen.
+
 ## I1 · 26.12.2026 — die Boot-Sequenz läuft einmal, und jeder kann sie beenden
 
 #478, ADR 0084. Lokal gemessen gegen `5031fea`, Produktions-Build, Median aus
@@ -797,6 +829,7 @@ Unterschied zwischen „ist erklärt" und „ist widerlegt".
   Kommentar am Issue, nicht hier.
 - **#453** offen, sechs Datenpunkte.
 - **I1** geplant, gesperrt an drei Entscheidungen (Tokens, Lenis/GSAP, Ambient-Ebene).
+  *Entschieden am 26.12.2026: ADR 0084 und 0085, Ambient bleibt I3.*
 
 ---
 
@@ -954,6 +987,7 @@ Deckung danach **16,2 s**. Damit deckt dieses Fenster die bekannten
   **(3)** Die **Ambient-Ebene** steht in der Spec-Tabelle des Blattes
   (1900 ms, opacity .06), der Build-Plan schiebt sie nach **I3, nach Launch**.
   Zwei Quellen, ein Widerspruch.
+  *Alle drei entschieden am 26.12.2026: ADR 0084 und 0085, Ambient bleibt I3.*
 - **#453** offen, fünf Datenpunkte.
 - **#304**: fünf bezeugte Tausche in dieser Nacht, **alle sauber**, keine neue
   Evidenz.
