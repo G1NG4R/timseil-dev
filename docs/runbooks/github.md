@@ -43,8 +43,13 @@ existiert seit #345 — bis zu dieser Zeile war er eine Anzeige.
 
 `e2e` ist der einzige Job, der die Seite baut und **bedient**: 2091
 Zusicherungen über sieben Breiten. Er lief ohnehin auf jedem PR; ihn abzuwarten
-war eine Frage des Erinnerns. Der Preis ist, dass ein Merge frühestens nach
-16–18 Minuten möglich ist.
+war eine Frage des Erinnerns. Der Preis war, dass ein Merge frühestens nach
+16–18 Minuten möglich war.
+
+Seit dem 27.12.2026 teilen sich vier Läufer die Suite, `e2e (1/4)` bis
+`e2e (4/4)`. `e2e` selbst ist nur noch der Sammeljob, der rot wird, sobald einer
+der vier nicht grün ist. **Gefordert wird nur `e2e`:** Ändert sich die Zahl der
+Läufer, bleibt der Name, und die Branch-Protection muss nichts davon wissen.
 
 **Die Namen sind die Namen der Check-Runs, erfragt statt abgeleitet:**
 
