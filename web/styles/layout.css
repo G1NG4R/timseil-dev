@@ -683,9 +683,8 @@
    --s-14 rather than 13, because 13 is not a step and the difference is one
    pixel of margin over the standard.
 
-   COARSE IS UNTOUCHED. There the buttons are already 44 and their centres 52
-   apart, and a wider gap would push the row past a 346px column at 390. The
-   pointer decides, as it does above.                                        */
+   COARSE KEEPS ITS OWN GAP. There the buttons are already 44, and what the row
+   lacks is width, not air. The pointer decides, as it does above.            */
 @media (pointer: fine) {
   .theme-row { gap: var(--s-14) }
 }
@@ -701,6 +700,13 @@
      from its first commit. */
   a, button, [role="button"], .chip, .tag, .tl-item { min-height: 44px; min-width: 44px }
   .work-row .prev { display: none }          /* es gibt kein Hover */
+}
+
+/* #542: seven 44px swatches and their label need 395px, and the column at 390
+   is 346. Seven with 6px between them are 344, once the label has its own line. */
+@media (pointer: coarse) and (max-width: 559px) {
+  .theme-row { flex-wrap: wrap; gap: var(--s-6) }
+  .theme-row > span { flex-basis: 100% }
 }
 
 /* ---- Case study, H1 -----------------------------------------------------

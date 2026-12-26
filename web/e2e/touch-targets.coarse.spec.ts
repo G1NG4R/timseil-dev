@@ -174,6 +174,31 @@ test.describe("targets a finger has to hit", () => {
     expect(tooSmall(targets), report(targets)).toEqual([]);
   });
 
+  // #542. Raising the swatches to 44 made their row wider than a phone, and no
+  // test noticed because the overflow checks run with a fine pointer. 559 and
+  // 560 are the two sides of the switch that stacks the row.
+  for (const path of ["/", "/de"]) {
+    for (const width of [360, 390, 559, 560]) {
+      test(`the footer stays inside ${path} at ${String(width)}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(path);
+        const swatches = page.locator("footer .theme-row [role='radio']");
+        await expect(swatches).toHaveCount(7);
+
+        const size = await page.evaluate(() => ({
+          client: document.documentElement.clientWidth,
+          scroll: document.documentElement.scrollWidth,
+        }));
+        expect(size).toEqual({ client: width, scroll: width });
+
+        const rows = await swatches.evaluateAll((els) =>
+          els.map((el) => Math.round(el.getBoundingClientRect().top)),
+        );
+        expect(new Set(rows).size, "rows of swatches").toBe(width < 390 ? 2 : 1);
+      });
+    }
+  }
+
   // H3. The fourth block, and the first one about a page rather than about the
   // chrome — until this phase `<main>` on `/` held a heading, a sentence and a
   // description list, and there was nothing in it a finger could meet.
