@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { BootScript } from "@/components/BootScript";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeScript } from "@/components/ThemeScript";
@@ -188,6 +189,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <BootScript />
       </head>
       <body>
         {/* The first tab stop, and until now nothing rendered it — globals.css

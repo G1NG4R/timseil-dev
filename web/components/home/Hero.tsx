@@ -4,6 +4,7 @@
 // existed, and a hero that shipped a client component to draw four lines would
 // spend what is left of it.
 
+import { HeadlineDecode } from "@/components/home/HeadlineDecode";
 import { MARKS } from "@/lib/state/words";
 
 /**
@@ -57,7 +58,10 @@ export function Hero({
         <span className="hero-init">SYS.INIT</span> — {eyebrow}
       </p>
 
-      <h1 className="hero-headline">{headline}</h1>
+      <h1 className="hero-headline">
+        {headline}
+        <HeadlineDecode />
+      </h1>
 
       <p className="hero-sub">
         <span className="hero-stack">Talos · Kubernetes · Flux · Prometheus</span> — {tagline}

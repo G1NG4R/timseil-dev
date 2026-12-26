@@ -15,6 +15,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { BOOT_KEY } from "../boot.ts";
+import { THEME_KEY } from "../theme.ts";
 import { CONTENT, PANEL, SHORT_VERSION } from "./content.ts";
 import { FIELD_COUNT } from "./readout.ts";
 import { RATE_LIMIT_MINUTES, RETENTION_DAYS } from "./retention.ts";
@@ -51,8 +53,8 @@ void test("none of the six sentences the sheet drew survives", () => {
     [/\bpage views\b/i, "nothing counts them"],
     [/\bts\.lang\b/i, "ADR 0046: there is no stored language preference"],
     [/\bts404\.best\b/i, "H11 is after launch; a key nothing writes is invariant 1 inverted"],
-    [/\btwo entries\b/i, "one exists"],
-    [/\bthree local entries\b/i, "one exists"],
+    [/\btwo entries, both in local storage\b/i, "one is in session storage"],
+    [/\bthree local entries\b/i, "two entries exist, one of them local"],
     [/no third party in the request path/i, "scoped in 07.05 to what this application does"],
   ];
   const joined = privacyText().join("\n");
@@ -113,17 +115,22 @@ void test("the retention promise is on the page in digits", () => {
 
 // ── The table that is a count ──────────────────────────────────────────────
 
-void test("the local storage table has exactly one row, and it is ts.theme", () => {
+void test("the storage table names the theme and the boot mark, and nothing else", () => {
   const table = CONTENT["07.04"].find((block) => block.kind === "table");
   assert.equal(table?.kind, "table");
-  assert.equal(table.rows.length, 1, "invariant 9 names two keys and one of them is H11's, after launch");
-  assert.equal(table.rows[0][0], "ts.theme");
+  assert.deepEqual(
+    table.rows.map((row) => row[0]),
+    [THEME_KEY, BOOT_KEY],
+    "invariant 9's second localStorage key is H11's, after launch",
+  );
 });
 
-void test("the prose above that table says one entry, not two and not three", () => {
+void test("the prose above that table counts its rows and says where each one is", () => {
   const first = CONTENT["07.04"][0];
   assert.equal(first.kind, "p");
-  assert.match(first.text, /^One entry\b/);
+  assert.match(first.text, /^Two entries\b/);
+  assert.match(first.text, /local storage/);
+  assert.match(first.text, /session storage/);
 });
 
 void test("the panel's own count is the number of lines it renders", () => {
