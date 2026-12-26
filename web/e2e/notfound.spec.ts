@@ -166,6 +166,7 @@ test("markup in the address is printed, never executed", async ({ page }) => {
 // sentence that says four is the defect this phase nearly shipped.
 test("five ways out, and the trace counts the same five", async ({ page }) => {
   await page.goto(NOT_FOUND);
+  await settled(page, NOT_FOUND_REGIONS);
 
   await expect(page.locator(".nf-routes-list li")).toHaveCount(MOUNTED_ROUTES.length);
   await expect(page.locator(".nf-log")).toContainText(
