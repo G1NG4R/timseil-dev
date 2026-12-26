@@ -160,13 +160,16 @@ export const config = {
   // same reason as favicon.svg rather than because of where they live: each one
   // answers a machine, and a machine has nobody to quote a request id to.
   //
-  // THE MATCHER IS NOT THE SAME LIST as RESERVED in lib/i18n/routes.ts, and the
-  // difference is deliberate. This one decides which requests get an id at all;
+  // The `$` ends each of those names. Without it `/healthzx` skipped this file
+  // too, reached `app/[lang]` as a language, and answered 500.
+  //
+  // THE MATCHER IS NOT THE SAME LIST as the reserved names in lib/i18n/routes.ts,
+  // and the difference is deliberate. This one decides which requests get an id at all;
   // that one decides which paths never get a language. A path can be excluded
-  // here and still need to be in RESERVED — nothing guarantees the two lists
-  // stay in step, so RESERVED names every one of them itself rather than
+  // here and still need to be reserved — nothing guarantees the two lists
+  // stay in step, so routes.ts names every one of them itself rather than
   // trusting this matcher to have caught it first.
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.svg|healthz|robots\\.txt|sitemap\\.xml|feed\\.xml|og\\.png).*)",
+    "/((?!_next/static|_next/image|(?:favicon\\.svg|healthz|robots\\.txt|sitemap\\.xml|feed\\.xml|og\\.png)$).*)",
   ],
 };

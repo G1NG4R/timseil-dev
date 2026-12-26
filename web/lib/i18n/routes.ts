@@ -64,19 +64,27 @@ export const LOCALE_NAMES: Record<Locale, string> = {
  *  `drill` is the second such page and has the same reason: H13b's root-layout
  *  failure needs a root layout of its own, and one under `app/[lang]/` would
  *  not be a root layout. */
-const RESERVED = new Set([
-  "_next",
-  "api",
+const RESERVED_TREES = new Set(["_next", "api", "dev", "drill"]);
+
+const RESERVED_FILES = new Set([
   "healthz",
-  "dev",
-  "drill",
   "favicon.svg",
-  "favicon.ico",
   "robots.txt",
   "sitemap.xml",
   "feed.xml",
   "og.png",
 ]);
+
+/** Whether something outside `app/[lang]/` answers this address.
+ *
+ *  A tree answers below its name and a file answers at it, and the length is
+ *  what tells `/dev/components` from `/dev`. It matters because an address left
+ *  alone goes to the router, where ANY lone segment matches `app/[lang]`: `/dev`
+ *  and `/favicon.ico` became languages, `asLocale` threw, and the answer was a
+ *  500 instead of a 404. So a name belongs here only if it is really served. */
+function isReserved(parts: string[]): boolean {
+  return parts.length === 1 ? RESERVED_FILES.has(parts[0]) : RESERVED_TREES.has(parts[0]);
+}
 
 /** SEGMENTS, NOT PREFIXES. `pathname.startsWith("/de")` also claims `/design`
  *  and `/french-toast`; splitting on `/` and comparing whole segments cannot.
@@ -97,6 +105,10 @@ function join(parts: string[]): string {
  *  Components, which is written down in the layout and in ADR 0046. What
  *  actually keeps `/es/about` away from here is `getDictionary()`, which calls
  *  `notFound()` one layer up.
+ *
+ *  That holds for the layout and not for `generateMetadata`, which calls this
+ *  function directly. What keeps a lone segment like `/favicon.ico` away from
+ *  THAT one is `rewriteTarget`.
  *
  *  It throws rather than falling back to English, because a silent default
  *  here would serve an English page at an address that claims another
@@ -155,10 +167,10 @@ export function switchLocale(pathname: string, target: Locale): string {
  *
  *  Only the unprefixed English tree is rewritten: `/about` → `/en/about`.
  *  `/de/about` already names a real route and is left alone, and so is anything
- *  RESERVED. */
+ *  reserved. */
 export function rewriteTarget(pathname: string): string | null {
   const parts = segments(pathname);
-  if (parts.length > 0 && (isLocale(parts[0]) || RESERVED.has(parts[0]))) return null;
+  if (parts.length > 0 && (isLocale(parts[0]) || isReserved(parts))) return null;
   return join([DEFAULT_LOCALE, ...parts]);
 }
 

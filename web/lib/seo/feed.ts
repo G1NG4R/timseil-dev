@@ -27,7 +27,7 @@
 import { type PostMeta, postPath } from "../content/posts.ts";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../site.ts";
 
-/** The path the feed answers on. It is in RESERVED (lib/i18n/routes.ts) so that
+/** The path the feed answers on. It is in RESERVED_FILES (lib/i18n/routes.ts) so that
  *  it never gets a language segment, and in proxy.ts's matcher so that it never
  *  gets a request id. */
 export const FEED_PATH = "/feed.xml";

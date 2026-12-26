@@ -3,7 +3,7 @@
 // A ROUTE HANDLER, NOT AN `opengraph-image` FILE, and G5a decided that before
 // this file existed: an `opengraph-image.tsx` under `app/[lang]/` would sit
 // behind the canonical redirect, which rewrites and 308s addresses in that
-// tree. lib/i18n/routes.ts keeps `og.png` in RESERVED for the same reason.
+// tree. lib/i18n/routes.ts keeps `og.png` in RESERVED_FILES for the same reason.
 //
 // ONE IMAGE FOR THREE LANGUAGES. The card carries the wordmark, the site name
 // and the site's one-line description — all three of which are English on every

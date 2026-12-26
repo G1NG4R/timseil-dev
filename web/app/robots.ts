@@ -18,7 +18,7 @@
 // real one. Forbidding the path would withhold the lesson.
 //
 // This file lives at the root of `app/`, outside `app/[lang]/`: robots.txt has
-// no language. lib/i18n/routes.ts keeps it in RESERVED so the proxy never
+// no language. lib/i18n/routes.ts keeps it in RESERVED_FILES so the proxy never
 // rewrites it into `/en/robots.txt`, which would be a 404 that a crawler reads
 // as "no rules at all".
 
