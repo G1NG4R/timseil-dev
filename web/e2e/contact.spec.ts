@@ -42,6 +42,10 @@ const GOOD = {
   message: "Hi Tim, do you have thirty minutes next week to talk about a pipeline?",
 };
 
+/** Every send waits out the three-second dwell floor, so these run on one width
+ *  either side of 720, where the trace changes form, instead of on all seven. */
+const WAITS_OUT_THE_FLOOR = { tag: "@one-width-per-layout" };
+
 /** Answers, as the handler actually sends them. Taken off the running api. */
 const ANSWERS = {
   accepted: {
@@ -245,7 +249,7 @@ test("the honeypot is hidden by position, never by display", async ({ page }) =>
   expect(drawn.tabIndex).toBe(-1);
 });
 
-test("the honeypot travels, and it travels empty", async ({ page }) => {
+test("the honeypot travels, and it travels empty", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   const seen = await answerWith(page, "accepted");
   await fill(page);
   await send(page);
@@ -260,7 +264,7 @@ test("the honeypot travels, and it travels empty", async ({ page }) => {
 
 /* ── What is sent ──────────────────────────────────────────────────────── */
 
-test("the dwell floor is waited out rather than reported short", async ({ page }) => {
+test("the dwell floor is waited out rather than reported short", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   const seen = await answerWith(page, "accepted");
   await fill(page);
   await send(page);
@@ -277,7 +281,7 @@ test("the dwell floor is waited out rather than reported short", async ({ page }
   expect(Date.parse(sent.ts)).toBeGreaterThan(0);
 });
 
-test("the trace draws the request that is sent, field for field", async ({ page }) => {
+test("the trace draws the request that is sent, field for field", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   const seen = await answerWith(page, "accepted");
   await fill(page);
 
@@ -322,7 +326,7 @@ test("focus lands on the first wrong field, without sorting anything", async ({ 
   await expect(page.locator("#name")).toBeFocused();
 });
 
-test("a 202 is a receipt, and the text stays in the field", async ({ page }) => {
+test("a 202 is a receipt, and the text stays in the field", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   await answerWith(page, "accepted");
   await fill(page);
   await send(page);
@@ -337,7 +341,7 @@ test("a 202 is a receipt, and the text stays in the field", async ({ page }) => 
   await expect(page.locator(".cf-status")).not.toContainText("delivered");
 });
 
-test("a 400 with fields marks the fields", async ({ page }) => {
+test("a 400 with fields marks the fields", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   await answerWith(page, "invalid");
   await fill(page);
   await send(page);
@@ -347,7 +351,7 @@ test("a 400 with fields marks the fields", async ({ page }) => {
   await expect(page.locator("#name")).toBeFocused();
 });
 
-test("a 400 with no fields does not send anybody hunting for one", async ({ page }) => {
+test("a 400 with no fields does not send anybody hunting for one", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   await answerWith(page, "refused");
   await fill(page);
   await send(page);
@@ -358,7 +362,7 @@ test("a 400 with no fields does not send anybody hunting for one", async ({ page
   await expect(page.locator(".cf-status")).toContainText("none of the fields is at fault");
 });
 
-test("a 429 prints the wait the api measured", async ({ page }) => {
+test("a 429 prints the wait the api measured", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   await answerWith(page, "throttled");
   await fill(page);
   await send(page);
@@ -372,7 +376,7 @@ test("a 429 prints the wait the api measured", async ({ page }) => {
   await expect(page.locator("#message")).toHaveValue(GOOD.message);
 });
 
-test("the wait is held rather than described, and the button comes back", async ({ page }) => {
+test("the wait is held rather than described, and the button comes back", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   // #231 asked for something on the page that actually waits. This is it: the
   // api's measured seconds run down, the button is locked while they do, and it
   // is released by the same second that removes the line. A button left live
@@ -405,7 +409,7 @@ test("the wait is held rather than described, and the button comes back", async 
   await expect(page.locator(".tx-log")).not.toContainText("retry in");
 });
 
-test("no counter stands beside the wait, because the page cannot see one", async ({ page }) => {
+test("no counter stands beside the wait, because the page cannot see one", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   // Two limiters answer this route with a 429 — the token bucket in front of
   // every /api/* route and the contact floor of three per ten minutes — and
   // both write it through httpx.WriteRateLimitProblem, so the documents carry
@@ -419,7 +423,7 @@ test("no counter stands beside the wait, because the page cannot see one", async
   await expect(page.locator(".tx-log")).not.toContainText("/3");
 });
 
-test("a 502 says stored, not lost, and not delivered either", async ({ page }) => {
+test("a 502 says stored, not lost, and not delivered either", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   await answerWith(page, "relayDown");
   await fill(page);
   await send(page);
@@ -431,7 +435,7 @@ test("a 502 says stored, not lost, and not delivered either", async ({ page }) =
   await expect(page.locator("#message")).toHaveValue(GOOD.message);
 });
 
-test("no answer at all admits it does not know, and names no cause", async ({ page }) => {
+test("no answer at all admits it does not know, and names no cause", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   await page.route("**/api/contact", (route) => route.abort("connectionrefused"));
   await fill(page);
   await send(page);
@@ -446,7 +450,7 @@ test("no answer at all admits it does not know, and names no cause", async ({ pa
   await expect(page.locator(".cf-status")).not.toContainText("eight seconds");
 });
 
-test("a status nobody expected is printed rather than described", async ({ page }) => {
+test("a status nobody expected is printed rather than described", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   // Something between the browser and the api answered instead of the api — a
   // proxy, a maintenance page, an edge that is not ours. The page does not know
   // what it was, so it quotes the number: a visitor who sends me that has told
@@ -463,7 +467,7 @@ test("a status nobody expected is printed rather than described", async ({ page 
 
 /* ── The six states, and the log that may not claim a verdict ───────────── */
 
-test("every state says its word, and the word is not the colour", async ({ page }) => {
+test("every state says its word, and the word is not the colour", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   // ADR 0048's rule, on the page this site says it hardest: the panel carries a
   // word and a fill, and the fill says which kind of answer produced the state.
   const badge = page.locator(".tx-state");
@@ -484,7 +488,7 @@ test("every state says its word, and the word is not the colour", async ({ page 
   await expect(dot).toHaveAttribute("data-dot", "solid");
 });
 
-test("a 400 that names no field is the alert moment, and one that does is not", async ({ page }) => {
+test("a 400 that names no field is the alert moment, and one that does is not", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   // The two answers that share a status code. With fields the visitor has a
   // typo and `.field-error` already carries the red; without fields the Origin
   // was refused, nobody typed anything wrong, and this page owes its one alert
@@ -505,7 +509,7 @@ test("a 400 that names no field is the alert moment, and one that does is not", 
   await expect(page.locator(".tx-state")).toHaveText("REJECTED");
 });
 
-test("the log prints what this page measured and claims no verdict", async ({ page }) => {
+test("the log prints what this page measured and claims no verdict", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   const seen = await answerWith(page, "accepted");
   await fill(page);
   await send(page);
@@ -539,7 +543,7 @@ test("the log prints what this page measured and claims no verdict", async ({ pa
   await expect(log).not.toContainText("kopie");
 });
 
-test("the duration is on the page, and it is what proves a real send", async ({ page }) => {
+test("the duration is on the page, and it is what proves a real send", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   // ADR 0021 §2 answers a filled honeypot and a short dwell with the same
   // well-formed 202 a real send gets, so the status cannot tell them apart. The
   // round trip can, and the H8a acceptance had to measure it by hand.
@@ -557,7 +561,7 @@ test("the duration is on the page, and it is what proves a real send", async ({ 
   );
 });
 
-test("the fields are locked and not greyed out while sending", async ({ page }) => {
+test("the fields are locked and not greyed out while sending", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   // "felder gesperrt, nicht ausgegraut", and until H8b nothing drew it — the
   // form set readOnly and no stylesheet had a rule for it. `disabled` is the
   // wrong tool for a second reason: a disabled input cannot take focus, which
