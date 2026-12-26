@@ -215,6 +215,7 @@ test("rows and graph wait for their stage, and rest without the attribute", asyn
   await expect(graph).toHaveCSS("animation-name", "ts-wipe, boot-column");
 
   await set(null);
+  await graph.evaluate((el) => { el.scrollIntoView({ block: "center" }); });
   await expect(row).toHaveCSS("clip-path", "none");
   await expect(graph).toHaveCSS("clip-path", "none");
 });

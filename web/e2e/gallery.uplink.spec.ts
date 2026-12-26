@@ -36,7 +36,13 @@ test.beforeEach(async ({ page }) => {
   await page.goto(GALLERY);
   // No `settled()`: nothing on this route waits for an api, which is the
   // property that makes it usable here at all.
-  await expect(page.locator(`${GRAPH} .upl-cols`).first()).toBeVisible();
+  const graph = page.locator(`${GRAPH} .upl-cols`).first();
+  await expect(graph).toBeVisible();
+  // Below the fold the calendar is still folded up (I2).
+  await graph.evaluate(async (el) => {
+    el.scrollIntoView({ block: "center" });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
 });
 
 test("the calendar is seven rows deep and as many columns as the answer sent", async ({ page }) => {
@@ -230,8 +236,10 @@ test.describe("the two blocks change size without changing shape", () => {
   test("the calendar is 15px wherever the column allows it, and smaller below", async ({ page }) => {
     const at = async (width: number) => {
       await page.setViewportSize({ width, height: 900 });
-      return page.evaluate(() => {
+      return page.evaluate(async () => {
         const grid = document.querySelector(".gal-part .upl-cols");
+        grid?.scrollIntoView({ block: "center" });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         const cell = grid?.querySelector(".upl-cell");
         return {
           rows: new Set(
