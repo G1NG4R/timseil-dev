@@ -32,7 +32,7 @@ export const SCRAMBLE_PASSES = 4;
 /** A small integer hash. Deterministic in all three inputs, so the same frame is
  *  the same string every time — including across a re-render, which is what
  *  keeps the animation from flickering when React decides to call again. */
-function mix(seed: number, index: number, step: number): number {
+export function mix(seed: number, index: number, step: number): number {
   const h = (seed ^ Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(step + 1, 0x85ebca6b)) >>> 0;
   return Math.imul(h ^ (h >>> 15), 0x2545f491) >>> 0;
 }

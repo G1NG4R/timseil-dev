@@ -52,6 +52,7 @@
 .hero-headline {
   max-width: 620px;
   text-wrap: pretty;
+  position: relative;
 }
 
 .hero-sub {
@@ -946,3 +947,91 @@
   font: 400 var(--t-body-13)/1.6 var(--body);
   color: var(--steel);
 }
+
+/* ── Boot sequence ─────────────────────────────────────────────────────────
+   I1, ADR 0084. `data-boot` is on <html> only while the sequence runs, and
+   names the stages that have begun. Every rule below hangs on it, so the
+   resting page is what is left when it is gone. Only opacity, transform and
+   clip-path move: the layout is final from the first frame.
+
+   A stage that streams in late starts when it arrives. The brackets and the
+   terminal lines are bound to their own window instead, so that the api's
+   answer replacing the waiting panel does not play them a second time.     */
+
+html[data-boot]:not([data-boot~="frame"]) .term,
+html[data-boot]:not([data-boot~="lines"]) .hero-eyebrow,
+html[data-boot]:not([data-boot~="lines"]) .term-row,
+html[data-boot]:not([data-boot~="lines"]) .term-why,
+html[data-boot]:not([data-boot~="headline"]) :is(.hero-headline, .hero-sub, .hero-avail) { opacity: 0; }
+
+html[data-boot]:not([data-boot~="rows"]) .trn-row,
+html[data-boot]:not([data-boot~="graph"]) .upl-cols { clip-path: inset(0 100% 0 0); }
+
+.term-corners { display: none; }
+
+html[data-boot~="frame"]:not([data-boot~="lines"]) .term {
+  position: relative;
+  --mark-color: transparent;
+}
+
+html[data-boot~="frame"]:not([data-boot~="lines"]) .hero-head { overflow-x: clip; }
+
+html[data-boot~="frame"]:not([data-boot~="lines"]) .term-corners {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --mark-color: var(--acc-edge);
+  animation: boot-corner var(--d-boot-frame) var(--e-snap) backwards;
+}
+
+html[data-boot~="lines"]:not([data-boot~="headline"]) :is(.term-row, .term-why) {
+  animation: boot-line var(--d-boot-line) step-end backwards;
+}
+html[data-boot~="lines"]:not([data-boot~="headline"]) .term-row:nth-child(2) { animation-delay: var(--d-boot-line); }
+html[data-boot~="lines"]:not([data-boot~="headline"]) .term-why { animation-delay: calc(2 * var(--d-boot-line)); }
+
+html[data-boot~="rows"] .trn-row {
+  animation: ts-wipe var(--d-wipe) var(--e-wipe) calc(var(--boot-i, 0) * var(--d-boot-row)) backwards;
+}
+.trn-row:nth-child(2) { --boot-i: 1; }
+.trn-row:nth-child(3) { --boot-i: 2; }
+.trn-row:nth-child(4) { --boot-i: 3; }
+.trn-row:nth-child(5) { --boot-i: 4; }
+.trn-row:nth-child(6) { --boot-i: 5; }
+.trn-row:nth-child(n + 7) { --boot-i: 6; }
+
+/* The grid as one element, uncovered column by column. A year of cells moving
+   on their own would be 365 layers for something below the fold. */
+html[data-boot~="graph"] .upl-cols {
+  transform-origin: bottom;
+  animation:
+    ts-wipe var(--d-boot-graph) steps(var(--cols)) backwards,
+    boot-column var(--d-boot-graph) var(--e-out) backwards;
+}
+
+/* The glyphs over the headline. Its own letters go transparent and keep their
+   place; the overlay repeats the lines the browser broke them into. */
+.hero-headline:has(.hero-decode-line) { -webkit-text-fill-color: transparent; }
+
+.hero-decode {
+  position: absolute;
+  inset: 0;
+  -webkit-text-fill-color: currentcolor;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-decode-line {
+  display: block;
+  block-size: 1lh;
+  white-space: pre;
+}
+
+/* Katakana comes from a fallback face with other metrics. Without a line height
+   of its own it cannot push the settled letters off their baseline. */
+.hero-decode-tail { line-height: 0; }
+
+@keyframes boot-corner { from { opacity: 0; transform: scale(1.5) } }
+@keyframes boot-line { from { opacity: 0; transform: translateY(3px) } }
+@keyframes boot-column { from { transform: scaleY(.06) } }

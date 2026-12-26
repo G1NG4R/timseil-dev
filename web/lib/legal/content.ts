@@ -23,7 +23,8 @@
 //      07.03, which keeps its number and answers the question with "nobody".
 //   4. The log table listed the address in the clear, the user agent and the
 //      referrer. internal/middleware/logging.go writes none of the three.
-//   5. "Two entries, both in local storage" over a table of three. One exists.
+//   5. "Two entries, both in local storage" over a table of three. One existed;
+//      since I1 there are two, and only one of them is in local storage.
 //   6. "no third party in the request path" — scoped in 07.05 to what this
 //      application does, which is the part I can actually promise.
 //
@@ -107,7 +108,7 @@ export const LABELS = {
    *  A DATE AND NOT A BUILD STAMP: `git` knows when this file changed, and that
    *  is not the same question. This is the date somebody last read the page
    *  against the code, and only a person can set it. */
-  revised: "LAST REVISED 2026-09-19",
+  revised: "LAST REVISED 2026-12-26",
 } as const;
 
 /**
@@ -157,7 +158,7 @@ export const SHORT_VERSION: readonly ShortLine[] = [
   { yes: true, text: "Server logs, 14 days, with no address in the clear" },
   { yes: false, text: "No cookies" },
   { yes: false, text: "Nothing counts your visit" },
-  { yes: true, text: "One local entry: the colour scheme you picked" },
+  { yes: true, text: "Two entries in your browser: the colour scheme you picked, and that the opening animation has played" },
   { yes: false, text: "No third-party embeds, no CDN, no tag manager" },
   { yes: true, text: "Contact form to my mailbox, and the stored copy is deleted after 30 days" },
   { yes: false, text: "No advertising, no profiling" },
@@ -229,18 +230,19 @@ export const CONTENT: Readonly<Record<string, readonly Block[]>> = {
   "07.04": [
     {
       kind: "p",
-      text: "One entry, in local storage, written only when you do something. No cookie, no identifier, and it is never sent back to the server — I cannot read it.",
+      text: "Two entries: your colour scheme in local storage, written only when you pick one, and a mark in session storage that the homepage's opening animation has played. No cookie, no identifier, and neither is ever sent back to the server — I cannot read them.",
     },
     {
       kind: "table",
       head: ["KEY", "WHAT IT HOLDS", "WHEN IT IS WRITTEN"],
       rows: [
         ["ts.theme", "Which of the seven colour schemes you picked", "When you pick one"],
+        ["ts.boot", "That the opening animation has played, so it plays once", "On your first visit to the homepage. Gone when you close the tab"],
       ],
     },
     {
       kind: "p",
-      text: "Clearing your browser storage removes it. Without it the site still works: it follows whatever your system says about light and dark.",
+      text: "Clearing your browser storage removes both. Without them the site still works: it follows whatever your system says about light and dark, and if your browser refuses storage the animation does not play.",
     },
   ],
 

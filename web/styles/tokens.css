@@ -179,6 +179,21 @@
   --d-reveal: 420ms;
   --d-decode: 540ms;
 
+  /* I1. The boot sequence: when each stage starts, counted from the first
+     frame, and the steps that had no duration above. lib/boot.ts reads the
+     marks by name, so a stage and its mark cannot drift apart. ADR 0084.   */
+  --boot-frame:     80ms;
+  --boot-lines:    340ms;
+  --boot-headline: 640ms;
+  --boot-rows:    1040ms;
+  --boot-graph:   1200ms;
+  --boot-rest:    2400ms;
+  --d-boot-frame:  120ms;
+  --d-boot-line:   100ms;
+  --d-boot-row:     60ms;
+  --d-boot-graph:  700ms;
+  --d-decode-step:  40ms;
+
   /* Easings */
   --e-snap: cubic-bezier(.2,.9,.1,1);
   --e-wipe: cubic-bezier(.4,0,.2,1);

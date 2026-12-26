@@ -52,6 +52,7 @@ export function TerminalPanel({
 }) {
   return (
     <div className="term marks">
+      <span className="term-corners marks" aria-hidden="true" />
       <div className="term-bar">
         {/* Three window lights and a shell prompt: nomenclature, not prose, so
             neither is in the dictionary. LANG.01. */}
