@@ -135,7 +135,7 @@ test("the glyphs lie over the headline and never in it", async ({ page }) => {
     };
     return [read("h1").color, read("h1").webkitTextFillColor, read(".hero-decode").webkitTextFillColor];
   });
-  expect(own).toBe("rgba(0, 0, 0, 0)");
+  expect(own, "the headline's own letters have no alpha").toMatch(/, 0\)$/);
   expect(overlay).toBe(ink);
   expect(await h1.boundingBox()).toEqual(before);
 

@@ -12,6 +12,29 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## I1 · 26.12.2026 — die Boot-Sequenz läuft einmal, und jeder kann sie beenden
+
+#478, ADR 0084. Lokal gemessen gegen `5031fea`, Produktions-Build, Median aus
+fünf ersten Besuchen, Daten echt, API mit 20 ms und mit 1500 ms Verzögerung:
+
+| | `main` | I1 |
+|---|---|---|
+| LCP 1440, API schnell / langsam | 160 / 164 ms | 764 / 768 ms |
+| LCP 390, API schnell / langsam | 140 / 140 ms | 760 / 752 ms |
+| CLS, alle vier Fälle | 0 | 0 |
+| JavaScript von `/`, gzip | 193.319 B | 194.637 B |
+
+Die 600 ms sind die Sequenz selbst: Die Schlagzeile ist das größte Element, und
+ihre Stufe beginnt bei 640 ms. Der zweite Besuch im selben Tab zahlt nichts.
+Volle Browser-Suite: 3061 bestanden, 57 übersprungen.
+
+### Gefunden
+
+- **`make bundle-size` misst nicht mehr, auch auf `main`.** Es bricht mit „holds
+  framework and our own modules" ab: `next/link` und eigene Komponenten liegen im
+  selben Chunk. Die Zahlen oben sind deshalb die Summe aller Skripte des
+  Dokuments, ohne Trennung. Das Budget prüft gerade niemand.
+
 ## #231 und #186 · 26.12.2026 — ein Zähler fällt weg, und eine echte 500 liegt im Log
 
 **#231 entschieden:** `retryLine()` und die Zeile im Fehlerpanel sind weg, weil
