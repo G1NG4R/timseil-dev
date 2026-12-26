@@ -1,101 +1,39 @@
-// The retry counter, and the retry that does not exist yet.
+// The wait a `429` names, and the arithmetic that counts it down.
 //
-// STATE.05 draws `> retry in 30s · 2/5` as the third line of the error panel,
-// and the build plan names "Retry-Zähler" among this phase's parts. What it
-// does NOT name is a retry, and lib/api/client.ts has none: #157 was settled
-// with "accept and measure", so a failed call becomes a missing value rather
-// than a second attempt.
+// THERE IS NO ATTEMPT COUNTER, and that is a decision rather than a gap (#231,
+// ADR 0078). STATE.05 draws `> retry in 30s · 2/5` in the error panel, but
+// nothing on this site schedules an attempt or caps one: #157 was settled with
+// "accept and measure", the contact form cannot see which limiter refused it,
+// and React remounts the error boundary on retry, so a count would start over.
+// `2/5` would be an invented number in a monospace font.
 //
-// THE LINE IS PART OF A LOG AND STAYS ENGLISH WITH IT. `retry in 30s · 2/5` is
-// a counter and an interval, drawn inside the one `<ul>` `ErrorPanel` marks
-// `lang="en"` — ADR 0083's second decision, and lib/state/lines.ts says the
-// rest. There is nothing to translate here while there is nothing to count.
-//
-// SO THIS PHASE BUILDS THE FORMATTING AND NOT THE BEHAVIOUR. `ErrorPanel` takes
-// the line as an OPTIONAL prop; a caller with nothing to retry passes nothing
-// and no counter appears. A counter over a page that never tries again would be
-// an invented number wearing a monospace font, and invariant 1 does not make an
-// exception for prose.
-//
-// The first caller with something true to count is H8 (the contact form, with
-// its 8 s client timeout) or H13. Until then the only place this renders is
-// G7's gallery, which is honest about being a gallery.
+// THE LINE IS PART OF A LOG AND STAYS ENGLISH WITH IT, for lib/state/lines.ts's
+// reason and by ADR 0083's second decision.
 
 /**
- * `retry in 30s · 2/5` — seconds until the next attempt, then which attempt of
- * how many.
+ * `retry in 412s` — the wait, without a count of attempts.
  *
- * `null` for anything that would print a lie, and the caller renders no line at
- * all rather than an empty one:
- *
- *   - a non-finite or negative wait; a countdown cannot run backwards
- *   - an attempt past the maximum, which means the retries are over and the
- *     panel owes a final state instead of a counter
- *   - a maximum below one, which is not a retry policy
- *
- * The numbers are floored rather than rounded: "retry in 30s" that fires at 29
- * is a promise kept early, one that fires at 31 is a promise broken.
- */
-export function retryLine(seconds: number, attempt: number, max: number): string | null {
-  if (!Number.isFinite(seconds) || seconds < 0) return null;
-  if (!Number.isInteger(attempt) || !Number.isInteger(max)) return null;
-  if (max < 1 || attempt < 1 || attempt > max) return null;
-
-  return `retry in ${String(Math.floor(seconds))}s · ${String(attempt)}/${String(max)}`;
-}
-
-/**
- * `retry in 412s` — the same line without the counter.
- *
- * IT EXISTS BECAUSE H8 TURNED OUT TO BE THE CALLER THAT CANNOT COUNT, and the
- * reason is measured rather than assumed. Two limiters answer `POST
- * /api/contact` with a 429: the token bucket in front of every `/api/*` route
- * (`middleware/ratelimit.go`, and `Except` skips only `/healthz` and
- * `/readyz`), and the contact floor of three messages per ten minutes
- * (`contact/policy.go`). Both write it through `httpx.WriteRateLimitProblem`,
- * so both documents carry the same `type` and the same title, and `detail`
- * differs only in the number of seconds. A page that printed `2/3` beside a 429
- * would be naming which of the two refused it, and it cannot see that.
+ * Two limiters answer `POST /api/contact` with a 429: the token bucket in front
+ * of every `/api/*` route (`middleware/ratelimit.go`, and `Except` skips only
+ * `/healthz` and `/readyz`), and the contact floor of three messages per ten
+ * minutes (`contact/policy.go`). Both write it through
+ * `httpx.WriteRateLimitProblem`, so both documents carry the same `type` and the
+ * same title, and `detail` differs only in the number of seconds. A page that
+ * printed `2/3` beside a 429 would be naming which of the two refused it, and it
+ * cannot see that.
  *
  * What both DO carry is `Retry-After`, and ADR 0021 §3 derives it from
- * `min(received_at)` precisely so that it is a measurement. So the wait is
- * printed and the counter is not — the same shape `errorLines` already has,
- * where the third line appears only if it is true.
+ * `min(received_at)` precisely so that it is a measurement.
  *
- * Floored for `retryLine`'s reason: a wait that ends early is a promise kept.
+ * `null` for a wait that is negative or not finite; the caller then draws no
+ * line. Floored rather than rounded: "retry in 30s" that fires at 29 is a
+ * promise kept early, one that fires at 31 is a promise broken.
  */
 export function waitLine(seconds: number): string | null {
   if (!Number.isFinite(seconds) || seconds < 0) return null;
 
   return `retry in ${String(Math.floor(seconds))}s`;
 }
-
-// ── And H13 was not the caller either ──────────────────────────────────────
-//
-// `retryLine()` still has no caller outside G7's gallery, and H13 is now the
-// second phase to look at it and decline. #231 stays open, with one more thing
-// measured.
-//
-// The error boundary's `retry` IS a real second attempt — the first in this
-// repository — so the obvious move was an `attemptLine(n)`: not the wait, not
-// the maximum, just how many times this visitor had pressed the button. It was
-// built, and then the browser answered the question the unit test could not.
-//
-// THE BOUNDARY IS REMOUNTED ON RETRY, so the count resets. Measured against a
-// production build: pressing the button fires a fresh request (the server log
-// grows a line with `render_source: react-server-components-payload`), the
-// failure happens again, and the panel comes back reading `attempt` nothing —
-// `useState(1)` started over. A `useRef` does not survive a remount either.
-//
-// What WOULD survive is a module-level variable, and this repository has just
-// paid for one of those: #376, where `lib/legal/readout.ts` holds its reading
-// in a module-wide `live ??=` that outlives a client navigation and keeps
-// showing the path you came from. Buying a counter with that mechanism would be
-// trading a missing number for a wrong one.
-//
-// So the honest count is one this page cannot keep, and a formatter with no
-// caller is exactly what #231 is about. Not shipping a second one is the
-// smaller mistake.
 
 // ── Holding a measured wait ────────────────────────────────────────────────
 //

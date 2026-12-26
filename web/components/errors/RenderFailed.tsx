@@ -42,8 +42,8 @@ export function RenderFailed({
   // draws `retry in 30s · 2/5` as the panel's third line, and none of those
   // three numbers exists here: nothing schedules the attempt, nothing caps it,
   // and the count itself does not survive — React remounts this boundary on
-  // retry, so a `useState` starts over. lib/state/retry.ts carries the whole
-  // reading. #231 stays open.
+  // retry, so a `useState` starts over. ADR 0078 carries the whole reading and
+  // the decision that closed #231.
 
   const locale = localeOf(usePathname());
 

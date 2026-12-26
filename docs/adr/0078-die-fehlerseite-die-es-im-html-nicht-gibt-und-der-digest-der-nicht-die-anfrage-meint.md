@@ -212,3 +212,24 @@ zeichnet ein Fehler-*Panel*, keine Seite — die Zuordnung ist dort ohnehin als
 „meine Zuordnung, nicht die des Plans" gekennzeichnet. Ein Blatt-Test ohne
 Zeichnung misst gegen nichts. Stattdessen prüft `error.spec.ts`, dass die Seite
 die Bauteile der Zustandssprache benutzt statt eigener.
+
+## Nachtrag vom 26.12.2026 — der Zähler fällt weg, #231 ist entschieden
+
+Punkt 6 ließ #231 offen: `retryLine()` formatierte `retry in 30s · 2/5` und hatte
+außerhalb der Galerie keinen Aufrufer. Tim hat entschieden, die Zeile zu
+entfernen statt ihr einen Wiederholversuch zu bauen.
+
+Zwei Phasen haben nach einem Aufrufer gesucht. H8: das Kontaktformular
+sieht nicht, welche der beiden Grenzen es abgewiesen hat (ADR 0068). H13: React
+montiert die Fehlergrenze beim Versuch neu, die Zahl fängt wieder bei eins an.
+`apiGet` macht nach #157 genau einen Versuch. Es gibt also weder einen geplanten
+nächsten Versuch noch ein Maximum, und ein Zähler darüber wäre eine erfundene
+Zahl (Invariante 1).
+
+Weg sind `retryLine()`, das Feld `retry` an `ErrorInput` und der Zähler in der Galerie.
+**`waitLine()` bleibt:** `retry in 412s` am Formular ist eine gemessene Wartezeit
+aus `Retry-After`. Das Blatt `State Language` zeichnet den Zähler weiterhin; die
+Abweichung ist gewollt.
+
+Käme je ein echter Wiederholversuch dazu, gehört der Zähler in dieselbe Änderung
+wie der Versuch, nicht davor.
