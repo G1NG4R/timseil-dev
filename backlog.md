@@ -12,6 +12,43 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## Abnahme H13 · 26.12.2026 — ein Fehler zeigt die gebaute Seite und hinterlässt eine Spur
+
+**H13 läuft vollständig in Produktion** (`5031fea`, `v0.49.1`), gemessen ab
+13:44Z. Das Kriterium hat zwei Hälften. Die gestaltete 500 belegt weiter das
+e2e-Rig, weil ihre Auslöser in Produktion zu sind. Die Spur belegt Produktion
+selbst: die 500 auf `/favicon.ico`, siehe den Abschnitt darunter.
+
+```
+make check-deployed REF=5031fea     8 Behauptungen grün, 1 nur auf dem Host fragbar
+/api/health                         zehn von zehn Lesungen auf v0.49.1
+27 Adressen aus sitemap.xml         200
+/blog/… und /work/… ohne Eintrag    404 mit Stylesheet, Kopf und Fuß, en und de, rund 31 KB
+/favicon.ico und zehn Verwandte     404, vorher 500; die sechs echten Dateien 200
+/drill/root /drill/closed           404
+/error-drill/render /dev/components 404
+/blog/no-such-post bei 793 px       scrollWidth = clientWidth, Klick auf „Selected work"
+                                    führt nach /work
+Konsole auf der 404                 nur der Kanarienvogel
+```
+
+### Drei Tausche, kein Aussetzer
+
+| Commit | Inhalt | je Pfad, `/` · `/work` · `/api/health` | Deploy-Job |
+|---|---|---|---|
+| `72c2d6a` | H13c, #534 | 1065 von 1065 | 12:41:16–12:41:49Z |
+| `cb05b56` | #231, #535 | 1285 von 1285 | 13:25:17–13:25:59Z |
+| `5031fea` | die 500, #536 | 1050 von 1050 | 13:43:47–13:44:14Z |
+
+Je Fenster fehlen drei bis sieben Sekunden ohne Probe.
+
+### Verschoben — was H13 offen lässt
+
+- Die 404 unter `/de` und die Fehlerseiten sind englisch.
+- Ein eigenes Icon: #96.
+
+**Als Nächstes:** H11 (#503) steht im Plan nach dem Launch, davor kommt Stufe I.
+
 ## #231 und #186 · 26.12.2026 — ein Zähler fällt weg, und eine echte 500 liegt im Log
 
 **#231 entschieden:** `retryLine()` und die Zeile im Fehlerpanel sind weg, weil
@@ -4386,13 +4423,9 @@ Gegen `https://timseil.dev` gemessen, ein Aufruf je Modus:
 
 ### Verschoben aus der H13a-Abnahme
 
-- **#186 in Produktion auslösen** — offen, und bewusst. Der Handgriff kostet
-  nach dem eigenen Fund dieser Phase **zwei Container-Tausche**: Variable im
-  Panel setzen, neu ausrollen, Drill rufen, Variable weg, noch einmal ausrollen.
-  Die Variable nur wegzunehmen reicht nicht, weil der Routen-Cache die Antwort
-  überdauert. Ob eine Logzeile das wert ist, ist eine Entscheidung und keine
-  Aufgabe — gegen den Produktionsbuild ist derselbe Weg vollständig gemessen,
-  inklusive `request_id`, `trace_id` und `digest`.
+- **#186 in Produktion auslösen** — erledigt am 26.12.2026, ohne Drill: eine
+  echte 500 hat den Weg belegt. Der hier notierte Handgriff hätte nicht
+  gereicht, `compose.yaml` reicht die Variable nicht an `web` weiter.
 - **H13b** — `global-error.tsx`, das zweite Root-Layout als Auslöser, der
   Breiten-Sweep der 500 und der Galerie-Eintrag.
 
@@ -4526,8 +4559,7 @@ rendert — derselbe Weg, den `/blog/kein-post` nimmt, und der Grund, warum dess
   hi-fi-Blatt für eine 500-Seite; `INDEX.md` weist H13 die `State Language` zu,
   und die zeichnet ein Panel, keine Seite — dort ohnehin als „meine Zuordnung,
   nicht die des Plans" gekennzeichnet.
-- **Die Produktionsabnahme von #186** — der Drill einmal von Hand auf dem Host,
-  mit Loki-Beleg, Flag danach wieder weg. Ergebnis nach `backlog.local.md`.
+- **Die Produktionsabnahme von #186** — erledigt am 26.12.2026, ohne Drill.
 - **Die DE/FR-Fassung der Fehlerseite.** `lib/errors/words.ts` hält ihre fünf
   Sätze englisch, weil eine Client-Komponente sonst die ganze Dictionary ins
   Bundle zöge (die Regel aus `ContactForm.tsx`). Heute kostenlos, ab P6 nicht.
