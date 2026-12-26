@@ -11,7 +11,7 @@
 // on purpose: a table the implementation reads is not an oracle, it is a second
 // copy of the answer.
 
-import { stripLocale } from "./i18n/routes.ts";
+import { type Locale, localeHref, stripLocale, switchLocale } from "./i18n/routes.ts";
 
 /** The four entries, in the order the sheet fixes them.
  *
@@ -95,6 +95,18 @@ export function footerVariant(pathname: string): FooterVariant {
   }
   if (seg.length === 2 && seg[0] === "blog") return "long"; // a post, not a case study
   return "short";
+}
+
+/** What the chrome is told on the 404, where the address in the bar names no
+ *  page. It is the path Next prerenders that document under, so the server and
+ *  the browser agree on it. No nav entry matches it and the footer is short,
+ *  which is the row CHR.01 gives the 404. */
+export const UNRESOLVED = "/_not-found";
+
+/** Where the language switch leads: the same page in another language, or that
+ *  language's homepage when there is no page to keep. */
+export function languageHref(pathname: string, target: Locale): string {
+  return pathname === UNRESOLVED ? localeHref(target, "/") : switchLocale(pathname, target);
 }
 
 /** Re-exported because G5 moved it: `stripLocale` was written here one phase

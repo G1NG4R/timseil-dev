@@ -175,7 +175,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   // extra attribute at all. In G5 it is `en` on `/de` and `/fr`, which is the
   // sheet's "KEINE HALBEN SEITEN" made visible in the markup rather than
   // explained in a comment.
-  const { locale, messages, textLang } = await getDictionary();
+  const dictionary = await getDictionary();
+  const { locale, messages, textLang } = dictionary;
 
   return (
     // suppressHydrationWarning is required, not tidy: ThemeScript writes
@@ -196,14 +197,14 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <a className="skip" href="#main" lang={textLang}>
           {messages.skip}
         </a>
-        <SiteHeader />
+        <SiteHeader dictionary={dictionary} />
         {/* The one <main> on the page. Pages render their content, not their
             landmark — two <main> elements is an axe finding, and the skip link
             needs exactly one thing to point at. */}
         <main id="main" className="col" lang={textLang}>
           {children}
         </main>
-        <SiteFooter />
+        <SiteFooter dictionary={dictionary} />
       </body>
     </html>
   );

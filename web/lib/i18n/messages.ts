@@ -46,6 +46,28 @@ export interface Dictionary {
   readonly resolved: Locale;
 }
 
+/** What a component needs to know about the language it renders in. */
+export interface RouteDictionary extends Dictionary {
+  /** The language of the ROUTE — what goes in `<html lang>`. */
+  readonly locale: Locale;
+  /** The value to put on a block's `lang` attribute, or `undefined` when the
+   *  strings are in the route's own language and no attribute is needed.
+   *
+   *  From G5 to U8 this was `"en"` on `/de` and `/fr`, because both
+   *  dictionaries were empty. U8 filled German, so it became `undefined` there
+   *  by itself; `/fr` keeps it, and ADR 0083 says why that is the deliverable
+   *  rather than the debt. */
+  readonly textLang: Locale | undefined;
+}
+
+/** The dictionary for a language the caller already knows. `getDictionary()` is
+ *  this plus the root parameter; app/global-not-found.tsx has no parameter to
+ *  read and calls it directly. */
+export function dictionaryFor(locale: Locale): RouteDictionary {
+  const { messages, resolved } = resolveMessages(locale);
+  return { locale, messages, resolved, textLang: resolved === locale ? undefined : resolved };
+}
+
 export function resolveMessages(locale: Locale): Dictionary {
   if (locale !== DEFAULT_LOCALE && languageComplete(locale)) {
     return { messages: { ...en, ...OVERLAYS[locale] }, resolved: locale };

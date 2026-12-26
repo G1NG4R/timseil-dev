@@ -1,11 +1,10 @@
 // The one call a Server Component makes to find out what language it is in.
 //
-// WHY THERE IS NO PROP DRILLING HERE. `next/root-params` exists for exactly this
-// shape: the language is a segment ABOVE the root layout, so every Server
-// Component in the tree can read it without being handed it. The alternative —
-// threading `locale` and `messages` from the layout through SiteHeader and
-// SiteFooter into FooterMeta — is four signatures that all say the same thing
-// and one of them eventually forgets.
+// PAGES CALL THIS, THE CHROME IS HANDED THE ANSWER. `next/root-params` lets every
+// Server Component under `app/[lang]/` read the language without being passed it,
+// and until H13c the header and the footer did. app/global-not-found.tsx draws
+// the same chrome with no route to read a parameter from (#358), so SiteHeader,
+// SiteFooter and FooterMeta take a `RouteDictionary` instead. ADR 0073.
 //
 // IT IS NOT FREE FOR CLIENT COMPONENTS, and that is the boundary this file
 // draws. Root parameter getters do not run in Client Components, so LangMenu,
@@ -22,21 +21,8 @@
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
 
-import { type Dictionary, resolveMessages } from "./messages.ts";
-import { type Locale, isLocale } from "./routes.ts";
-
-export interface RouteDictionary extends Dictionary {
-  /** The language of the ROUTE — what goes in `<html lang>`. */
-  readonly locale: Locale;
-  /** The value to put on a block's `lang` attribute, or `undefined` when the
-   *  strings are in the route's own language and no attribute is needed.
-   *
-   *  From G5 to U8 this was `"en"` on `/de` and `/fr`, because both
-   *  dictionaries were empty. U8 filled German, so it became `undefined` there
-   *  by itself; `/fr` keeps it, and ADR 0083 says why that is the deliverable
-   *  rather than the debt. */
-  readonly textLang: Locale | undefined;
-}
+import { type RouteDictionary, dictionaryFor } from "./messages.ts";
+import { isLocale } from "./routes.ts";
 
 export async function getDictionary(): Promise<RouteDictionary> {
   const value = await lang();
@@ -56,11 +42,5 @@ export async function getDictionary(): Promise<RouteDictionary> {
   // away.
   if (!isLocale(value)) notFound();
 
-  const { messages, resolved } = resolveMessages(value);
-  return {
-    locale: value,
-    messages,
-    resolved,
-    textLang: resolved === value ? undefined : resolved,
-  };
+  return dictionaryFor(value);
 }

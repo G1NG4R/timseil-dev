@@ -143,3 +143,36 @@ teuerste denkbare Fehlschlag, und er wäre ohne die Messung grün durchgegangen.
 **Bei der ungestalteten Standardseite bleiben** — sie rendert immerhin
 serverseitig. Verworfen: sie ist eine Sackgasse ohne Rückweg, auf der Route, die
 diese Anlage am häufigsten ausliefert.
+
+## Nachtrag vom 25.12.2026 — H13c: das Chrome ist da, und die 404 steht in den Bytes
+
+**Was galt und nicht mehr gilt.** „Was diese Seite nicht hat" und „Was diese
+Phase nicht repariert" sind erledigt (#358, #359).
+
+**Das Chrome bekommt seine Sprache gereicht.** `SiteHeader`, `SiteFooter` und
+`FooterMeta` nehmen ein `RouteDictionary` entgegen, statt `next/root-params` zu
+lesen. Das ist das Durchreichen, das ADR 0046 verworfen hat, aber nur für diese
+drei: Seiten rufen weiter `getDictionary()`. Der Preis sind drei Signaturen, der
+Gegenwert ist, dass die Handkopie der Fußzeilenreihe weg ist.
+
+**Ein fehlender Eintrag geht denselben Weg wie eine fehlende Adresse.**
+`/blog/kein-post` passt auf `/blog/[slug]`, also hält der Router die Adresse für
+gefunden, und das `notFound()` der Seite endet in Nexts Fehlerdokument. Der Proxy
+schreibt solche Adressen intern auf eine um, zu der es keine Route gibt. Die
+sichtbare Adresse bleibt. Die Entscheidung steht in `lib/notfound/missing.ts`;
+das `notFound()` der Seiten bleibt als Riegel vor den Daten. Ist das
+Log-Verzeichnis **nicht lesbar**, wird nichts umgeschrieben: sonst nähme ein
+Dateisystemfehler jeden veröffentlichten Beitrag mit.
+
+**Was erst der Browser gezeigt hat.** Die erste Fassung hatte alles in den Bytes
+und war trotzdem falsch. Vorgerendert antwortet `usePathname()` mit
+`/_not-found`, im Browser mit der getippten Adresse. Auf `/blog/kein-post` wurde
+dadurch LOG aktiv und die kurze Fußzeile zur langen, React brach mit Fehler 418
+ab und zeichnete die Seite neu; die Sprachlinks im HTML zeigten auf
+`/de/_not-found`. Die 404 gibt dem Chrome jetzt einen festen Pfad vor
+(`components/ChromePath.tsx`), und ihre Sprachlinks führen auf die Startseite der
+Sprache.
+
+**Was bleibt.** Die Hülle ist weiter englisch, auch unter `/de`. Ein `notFound()`
+an anderer Stelle unter `app/[lang]/` endet weiter in Nexts Fehlerdokument; heute
+sind das nur die geschlossenen Drill-Adressen.

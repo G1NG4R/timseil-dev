@@ -21,7 +21,9 @@ import {
   navEntries,
   activeNav,
   footerVariant,
+  languageHref,
   stripLocale,
+  UNRESOLVED,
 } from "./chrome.ts";
 
 /** Sheet page → path → active entry → footer. `null` is the sheet's `—`. */
@@ -163,4 +165,16 @@ void test("a locale prefix does not hide the page behind it", () => {
   assert.equal(stripLocale("/french-toast"), "/french-toast");
   assert.equal(stripLocale("/de/about"), "/about");
   assert.equal(stripLocale("/de"), "/");
+});
+
+test("the 404 lights no entry and gets the short footer", () => {
+  assert.equal(activeNav(UNRESOLVED), null);
+  assert.equal(footerVariant(UNRESOLVED), "short");
+});
+
+test("the language switch keeps a real page and leaves the 404 for a homepage", () => {
+  assert.equal(languageHref("/de/about", "fr"), "/fr/about");
+  assert.equal(languageHref("/de/about", "en"), "/about");
+  assert.equal(languageHref(UNRESOLVED, "de"), "/de");
+  assert.equal(languageHref(UNRESOLVED, "en"), "/");
 });

@@ -9,8 +9,7 @@ import { StatusDot } from "@/components/state/StatusDot";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { NO_HEALTH, buildText, uptimeText, type FooterHealth } from "@/lib/api/health";
 import { footerHealthNow } from "@/lib/api/readers";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { Messages } from "@/lib/i18n/messages";
+import type { Messages, RouteDictionary } from "@/lib/i18n/messages";
 import { LOCALES, LOCALE_NAMES, type Locale, localeHref } from "@/lib/i18n/routes";
 import { stateLabel } from "@/lib/state/words";
 
@@ -36,8 +35,8 @@ import { stateLabel } from "@/lib/state/words";
  * The visible text and the href are the same string, so the cell cannot say one
  * address and lead to another.
  */
-export async function FooterMeta() {
-  const { locale, messages } = await getDictionary();
+export function FooterMeta({ dictionary }: { dictionary: RouteDictionary }) {
+  const { locale, messages } = dictionary;
 
   return (
     <div className="foot-meta">
