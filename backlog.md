@@ -12,6 +12,30 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## #231 und #186 · 26.12.2026 — ein Zähler fällt weg, und eine echte 500 liegt im Log
+
+**#231 entschieden:** `retryLine()` und die Zeile im Fehlerpanel sind weg, weil
+nichts auf dieser Seite einen Aufruf wiederholt. ADR 0078, Nachtrag. `waitLine()`
+bleibt, das Formular zeigt damit ein gemessenes `Retry-After`.
+
+### Gefunden — `/favicon.ico` antwortet mit 500
+
+Browser und Bots fragen den Pfad ungefragt ab. In den letzten 14 Tagen stammen 87
+von 99 Treffern der Loki-Suche nach `request failed` daher. Ursache:
+`favicon.ico` steht in `RESERVED` (`web/lib/i18n/routes.ts`), wird also nicht
+nach `/en/…` umgeschrieben. Eine Datei dieses Namens gibt es nicht, deshalb
+trifft der Pfad `app/[lang]/page` mit `lang = "favicon.ico"`, und `asLocale()`
+wirft. Der Kommentar dort nennt das „practically unreachable". `/og.png%5C` läuft
+in denselben Fehler. Soll: 404 oder das Icon, nie 500. Noch nicht behoben.
+
+### Gefunden — damit ist #186 in Produktion belegt, ohne Drill
+
+Eine Anfrage an `/favicon.ico` mit selbst gewählter Trace-ID, 12:25:17Z: Antwort
+500, und in Loki genau eine Zeile `request failed` mit derselben `trace_id` und
+der `request_id` aus dem Antwort-Header. Der Drill hätte mehr gekostet als
+notiert: `compose.yaml` reicht `DEV_ERROR_DRILL` nicht an `web` weiter, eine
+Variable im Panel allein bewirkt nichts.
+
 ## H13c · 25.12.2026 — die 404 in den Bytes und im Chrome
 
 Erledigt: #359 (der Proxy schickt unbekannte `/blog/<slug>` und `/work/<slug>`
