@@ -27,11 +27,11 @@ und es gibt keine Eingabe.
 
 ### Gefunden
 
-- **Der Footer ist bei 390 mit Finger 27 px zu breit, auf der Startseite.**
-  `.theme-row` endet bei 417, ohne Finger passt sie. H3 hat dieselben Zahlen am
-  01.09.2026 als Emulation des Rigs verworfen. Das war falsch: Es ist die Reihe
-  der Theme-Schalter, die mit Finger je 44 px breit sind. Alle Seiten mit diesem
-  Footer trifft es vermutlich gleich. Nicht von J1, ein Issue fehlt.
+- **Der Footer ist bei 390 mit Finger 27 px zu breit, auf allen sechs gemessenen
+  Seiten.** `.theme-row` endet bei 417, ohne Finger passt sie. H3 hat dieselben
+  Zahlen am 01.09.2026 als Emulation des Rigs verworfen. Das war falsch: Es ist
+  die Reihe der Theme-Schalter, die mit Finger je 44 px breit sind. Nicht von J1.
+  Issue #542, behoben mit einem Test, der mit Finger misst.
 - **CLS 0,0011 während der Tipp-Sitzung, 0 beim bloßen Laden.** Vermutung, nicht
   gemessen: `matrix` schiebt die Eingabezeile länger als eine halbe Sekunde nach
   dem Tastendruck weiter, und dann zählt der Browser es nicht mehr als Folge der
