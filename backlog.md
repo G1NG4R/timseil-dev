@@ -12,6 +12,37 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## J1 · 26.12.2026 — das Terminal antwortet, und Tippen kostet keine Anfrage
+
+#480, ADR 0086. Zehn Befehle und einer, den die Hilfe nicht nennt. Die Antworten
+schreibt der Server beim Rendern. Volle Browser-Suite: 3224 bestanden,
+84 übersprungen. JavaScript von `/`, gzip ohne Polyfills: 155.245 B vorher,
+156.715 B mit J1.
+
+### Gefunden
+
+- **`/` liegt über dem Budget von 150.000 B, und das schon vor J1.** Aufgefallen
+  ist es erst jetzt, weil `make bundle-size` nicht läuft (#301).
+- **Der Regen war da und unsichtbar.** In einer Flex-Spalte schrumpft eine Zeile
+  mit `overflow: hidden` auf Höhe 0. Der Test zählte sechs Elemente und war grün;
+  er misst jetzt ihre Höhe. Gesehen hat es erst der Screenshot.
+- **`toContainText` findet auch Verstecktes.** Wer prüft, welche von zwei
+  Beschriftungen gilt, braucht `toBeVisible`.
+
+### Offen
+
+- Einmal CLS 0,007 bei 1440, beim ersten Laden nach dem Serverstart. In 44
+  weiteren Ladevorgängen null. Ursache unbekannt.
+- Verlauf, Tab-Vervollständigung, Vorlesen, Finger-Bedienung und `cv` sind J2.
+
+## Abnahme I2 · 26.12.2026 — live, `fef7da2`, `v0.51.0`
+
+Zeuge 1038 von 1038 auf `/`, `/work` und `/api/health`, davon 13 s ohne Probe;
+`check-deployed` 8 Behauptungen grün; zehn von zehn Lesungen mit derselben
+Startzeit. Köpfe, Zeilen und Graph folgen dem Scrollen in beide Richtungen bei
+1440 und 390, mit reduzierter Bewegung steht alles still. CLS 0, keine
+Konsolenfehler.
+
 ## I2 · 26.12.2026 — Scrollen deckt auf, und am Seitenende bleibt nichts halb verdeckt
 
 #479, ADR 0085. Nur CSS, keine neue Abhängigkeit, kein neuer Wert in `tokens.css`.

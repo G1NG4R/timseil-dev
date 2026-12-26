@@ -363,24 +363,7 @@ test.describe("the hero", () => {
   });
 });
 
-test.describe("the terminal placeholder", () => {
-  // THE DoD TEST OF THIS PHASE. The sheet draws an input here; ADR 0058 refuses
-  // it. Transcribing the artboard faithfully is the likeliest way to break this
-  // decision, and it would break it silently — an input that accepts nothing
-  // looks exactly like one that does until somebody types.
-  test("nothing in it can be focused", async ({ page }) => {
-    await expect(page.locator(".term")).toHaveCount(1);
-    await expect(
-      page.locator(".term").locator("input, textarea, button, select, a[href], [tabindex]"),
-    ).toHaveCount(0);
-  });
-
-  // And it says why it is inert rather than sitting there greyed out.
-  test("it says which stage owes it", async ({ page }) => {
-    await expect(page.locator(".term")).toContainText("[SOON]");
-    await expect(page.locator(".term")).toContainText("QUEUED");
-  });
-
+test.describe("the terminal's frame", () => {
   // The island: one region, and the row is either a state word or `— NO DATA`
   // — never blank, never both. The rig has no api, so `— NO DATA` is what runs
   // here; the assertion is written so that an api answering would pass too.

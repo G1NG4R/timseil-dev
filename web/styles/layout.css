@@ -645,6 +645,27 @@
   .term-body { display: none }
 }
 
+/* J1. Where somebody can type, the body is a session: the sheet's 348px and a
+   scrollbar of its own. Everywhere else the frame says what it said before. A
+   query and not a class from the session, so that neither the wording nor the
+   height moves when the page hydrates.                                       */
+.term .terminal-input,
+.term .term-hint { display: none }
+@media (min-width: 720px) and (not (pointer: coarse)) and (scripting: enabled) {
+  .term-body {
+    display: flex;
+    flex-direction: column;
+    block-size: 348px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .term .terminal-input { display: flex; flex: 1 0 auto }
+  .term .term-queued { display: none }
+  .term .term-hint { display: revert }
+}
+
 /* ---- Der feine Zeiger hat auch ein Mindestmass, H3 ----------------------
    #257: the seven theme swatches are 44 x 44 to a finger and 11 x 11 to a
    mouse, at every width. The project rule is right where it applies —
@@ -679,7 +700,6 @@
      phase of shipping unmeasured in H6b for want of a drawer; this one has one
      from its first commit. */
   a, button, [role="button"], .chip, .tag, .tl-item { min-height: 44px; min-width: 44px }
-  .terminal-input { pointer-events: none }   /* read-only, kein Fake-Prompt */
   .work-row .prev { display: none }          /* es gibt kein Hover */
 }
 

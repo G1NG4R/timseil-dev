@@ -21,14 +21,19 @@
 // can draw the frame with no api at all.
 
 import { TerminalPanel } from "@/components/home/TerminalPanel";
-import { healthLive } from "@/lib/api/readers";
-import type { Messages } from "@/lib/i18n/messages/en";
+import { healthLive, systemsNow, trainingNow } from "@/lib/api/readers";
+import { homePosts } from "@/lib/home/posts";
+import type { Locale } from "@/lib/i18n/routes";
 import { systemWord } from "@/lib/state/derive";
+import { terminalCommands } from "@/lib/terminal/commands";
 
-export async function TerminalPanelLive({ messages }: { messages: Messages }) {
-  const body = await healthLive();
+export async function TerminalPanelLive({ locale }: { locale: Locale }) {
+  const [health, training, systems] = await Promise.all([healthLive(), trainingNow(), systemsNow()]);
 
   return (
-    <TerminalPanel status={body === null ? null : systemWord(body.status)} messages={messages} />
+    <TerminalPanel
+      status={health === null ? null : systemWord(health.status)}
+      commands={terminalCommands({ training, systems, posts: homePosts() }, locale)}
+    />
   );
 }

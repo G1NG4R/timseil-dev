@@ -137,7 +137,6 @@ test.describe("the German route is German", () => {
       en.homeHeadline,
       en.homeTagline,
       en.availability,
-      en.homeTerminalWhy,
       en.homeBio,
     ];
 
@@ -336,8 +335,8 @@ test.describe("the English islands", () => {
 
   // ADR 0083, DECISION 2, ON THE DELIVERED PAGE — AND AS A RULE RATHER THAN A
   // SAMPLE. A log is the machine's voice and stays English in every language,
-  // so every block that holds one says so; the one exception is the terminal,
-  // whose lines are not all the machine's. Written over whatever the page
+  // so every block that holds one says so, the terminal included since J1.
+  // Written over whatever the page
   // actually draws, because the first draft named `.st-panel` and found an
   // empty state instead — and because the next `.st-log` somebody adds should
   // land in this assertion without an edit.
@@ -356,36 +355,18 @@ test.describe("the English islands", () => {
   // every `ul.st-log` carries the right answer, however many copies of it the
   // page is holding. Hidden copies are checked too, which is correct — a hidden
   // block that says the wrong language becomes a visible one on the next paint.
-  test("every log block on /de is an island, except the terminal's", async ({ page }) => {
+  test("every log block on /de is an island", async ({ page }) => {
     await page.goto("/de");
     await expect(page.locator("#main")).toBeVisible();
 
     const logs = await page.evaluate(() =>
-      [...document.querySelectorAll("ul.st-log")].map((node) => ({
-        terminal: node.closest(".term-body") !== null,
-        lang: node.getAttribute("lang"),
-      })),
+      [...document.querySelectorAll("ul.st-log")].map((node) => node.getAttribute("lang")),
     );
 
     expect(logs.length, "no log block on /de at all").toBeGreaterThan(0);
 
-    const wrong = logs.filter((log) => (log.terminal ? log.lang !== null : log.lang !== "en"));
+    const wrong = logs.filter((lang) => lang !== "en");
     expect(wrong, "a log block claims the wrong language").toEqual([]);
-  });
-
-  // THE ONE `.st-log` THAT IS NOT AN ISLAND, and the reason C10 could not be a
-  // CSS selector. The terminal draws `stateLabel(…, messages)`, so on /de it
-  // reads `terminal GEPLANT` — an attribute saying English over a German word
-  // would be the lie this whole decision exists to avoid.
-  //
-  // `.first()` BECAUSE THE PAGE MAY HOLD TWO OF THEM, for the reason the test
-  // above now carries in full. What is asserted here is what the panel SAYS;
-  // how many copies of it are in the document is that test's business, and the
-  // attribute is checked there across all of them.
-  test("the terminal's log is German, so it carries no island", async ({ page }) => {
-    await page.goto("/de");
-
-    await expect(page.locator(".term-body ul.st-log").first()).toContainText(de.stateQueued);
   });
 
   // THE WORD U8a's ACCEPTANCE FOUND, AS AN ASSERTION. `SOURCE:` sat in

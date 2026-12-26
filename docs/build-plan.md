@@ -1339,6 +1339,8 @@ Beleg; was begründet, warum es das System gibt, braucht einen Autor.
 6. **Keine Debug-Befehle.** Kein `env`, kein `version` mit Build-Details über das hinaus, was `/api/health` ohnehin öffentlich zeigt. Genau hier leaken solche Spielereien.
 7. **`matrix` respektiert `prefers-reduced-motion`** und lässt sich jederzeit abbrechen.
 
+**Geändert am 26.12.2026 (ADR 0086):** Die Antworten baut der Server beim Rendern aus denselben Lesungen wie der Rest der Seite; der Browser stellt beim Tippen keine Anfrage. `cv` sagt bis J2 `[SOON]`, und mit grobem Zeiger oder unter 720 px gibt es bis J2 keine Eingabe.
+
 *Fertig wenn:* Track-Zustand ändern → `stack`-Ausgabe ändert sich mit (als Test). **Und:** `<img src=x onerror=alert(1)>` als Befehl erzeugt eine Textzeile, kein Popup.
 
 **J2 · Bedienung, A11y & CV-Weg** — History (↑/↓), Tab-Completion, `Ctrl+L`. `aria-label` an der Eingabe, `aria-live="polite"` an der Ausgabe, Terminal **zuletzt** in der Tab-Reihenfolge. **Lange Ausgaben nicht komplett vorlesen lassen** — bei mehr als ~10 Zeilen eine Zusammenfassung in die Live-Region, den Rest als normalen Text darunter. Mobil read-only mit sichtbarer Befehlsliste. `cv` lädt die PDF direkt — keine CV-Seite, kein Knopf, kein Nav-Eintrag, keine Route; mobil verlinkt die Fußzeile `CV → cv.pdf` als echtes `<a href download>` mit ≥ 44 px Trefferfläche.
