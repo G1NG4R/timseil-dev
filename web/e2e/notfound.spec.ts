@@ -50,6 +50,20 @@ const MISSING = [
   "/de/blog/no-such-entry",
   "/work/no-such-system",
   "/de/work/no-such-system",
+  // A lone segment that reached `app/[lang]` as a language and answered 500.
+  // The ones ending in `x` also prove that the proxy matcher is anchored.
+  "/favicon.ico",
+  "/favicon.svgx",
+  "/healthzx",
+  "/og.pngx",
+  "/og.png%5C",
+  "/robots.txtx",
+  "/sitemap.xmlx",
+  "/feed.xmlx",
+  "/_next",
+  "/api",
+  "/dev",
+  "/drill",
 ];
 
 for (const path of MISSING) {
@@ -68,6 +82,15 @@ for (const path of MISSING) {
 test("an entry that exists is not taken for a missing one", async ({ request }) => {
   for (const path of ["/work/timseil-dev", "/de/work/timseil-dev", "/work", "/blog"]) {
     expect((await request.get(path)).status(), path).toBe(200);
+  }
+});
+
+test("the files at the root still answer for themselves", async ({ request }) => {
+  const files = ["/favicon.svg", "/healthz", "/robots.txt", "/sitemap.xml", "/feed.xml", "/og.png"];
+  for (const path of files) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).not.toContain("text/html");
   }
 });
 

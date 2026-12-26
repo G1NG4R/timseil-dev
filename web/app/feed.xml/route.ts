@@ -3,7 +3,7 @@
 //
 // A DIRECTORY CALLED `feed.xml`, WHICH LOOKS ODD AND IS THE POINT. The route
 // has to answer at `/feed.xml` — that is the address in every page's <head>, in
-// RESERVED, and in the proxy matcher — and in the App Router a segment is a
+// RESERVED_FILES, and in the proxy matcher — and in the App Router a segment is a
 // directory. The dot in the name is what keeps this out of `app/[lang]/`, where
 // the canonical redirect would reach it.
 //

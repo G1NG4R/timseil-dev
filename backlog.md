@@ -18,15 +18,22 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 nichts auf dieser Seite einen Aufruf wiederholt. ADR 0078, Nachtrag. `waitLine()`
 bleibt, das Formular zeigt damit ein gemessenes `Retry-After`.
 
-### Gefunden — `/favicon.ico` antwortet mit 500
+### Gefunden und behoben — `/favicon.ico` antwortete mit 500
 
-Browser und Bots fragen den Pfad ungefragt ab. In den letzten 14 Tagen stammen 87
-von 99 Treffern der Loki-Suche nach `request failed` daher. Ursache:
-`favicon.ico` steht in `RESERVED` (`web/lib/i18n/routes.ts`), wird also nicht
-nach `/en/…` umgeschrieben. Eine Datei dieses Namens gibt es nicht, deshalb
-trifft der Pfad `app/[lang]/page` mit `lang = "favicon.ico"`, und `asLocale()`
-wirft. Der Kommentar dort nennt das „practically unreachable". `/og.png%5C` läuft
-in denselben Fehler. Soll: 404 oder das Icon, nie 500. Noch nicht behoben.
+Browser und Bots fragen den Pfad ungefragt ab. In den letzten 14 Tagen stammten
+87 von 99 Treffern der Loki-Suche nach `request failed` daher. Eine Adresse aus
+nur einem Segment, die der Proxy in Ruhe lässt, trifft `app/[lang]`, und
+`asLocale()` wirft in `generateMetadata`. Zwei Wege führten dorthin:
+
+- `RESERVED` nannte Namen, unter denen nichts antwortet: `/favicon.ico`, `/dev`,
+  `/drill`, `/_next`. Jetzt gelten Verzeichnisse nur mit etwas darunter und
+  Dateien nur exakt.
+- Der Matcher in `proxy.ts` schloss Präfixe aus statt Namen: `/healthzx`,
+  `/og.png%5C`, `/robots.txtx`. Er endet jetzt auf `$`.
+
+Zwölf solche Adressen stehen in `notfound.spec.ts` und bekommen die gestaltete
+404. Ein eigenes Icon bleibt #96. Der Kommentar an `asLocale()` hielt den Fall
+für praktisch unerreichbar; gefunden hat ihn das Log, nicht ein Test.
 
 ### Gefunden — damit ist #186 in Produktion belegt, ohne Drill
 

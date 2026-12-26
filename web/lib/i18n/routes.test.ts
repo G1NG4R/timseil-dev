@@ -90,7 +90,7 @@ void test("infrastructure paths are never given a language", () => {
   assert.equal(rewriteTarget("/_next/rsc-payload"), null);
   assert.equal(rewriteTarget("/healthz"), null);
   // G7's gallery, and the only one of these that is a page rather than a route
-  // handler. Without "dev" in RESERVED it is rewritten to /en/dev/components,
+  // handler. Without "dev" in RESERVED_TREES it is rewritten to /en/dev/components,
   // which does not exist — a 404 whose cause is two files away from its symptom.
   assert.equal(rewriteTarget("/dev/components"), null);
   assert.equal(rewriteTarget("/drill/root"), null);
@@ -100,6 +100,18 @@ void test("infrastructure paths are never given a language", () => {
   assert.equal(rewriteTarget("/sitemap.xml"), null);
   assert.equal(rewriteTarget("/feed.xml"), null);
   assert.equal(rewriteTarget("/og.png"), null);
+});
+
+// `null` hands the address to the router as it stands, and there a lone segment
+// matches `app/[lang]`. So `null` is only right where something else answers:
+// each of these threw `not a language segment` and served a 500.
+void test("a lone segment nothing answers at the root is not let through", () => {
+  assert.equal(rewriteTarget("/favicon.ico"), "/en/favicon.ico");
+  assert.equal(rewriteTarget("/og.pngx"), "/en/og.pngx");
+  assert.equal(rewriteTarget("/healthzx"), "/en/healthzx");
+  for (const tree of ["_next", "api", "dev", "drill"]) {
+    assert.equal(rewriteTarget(`/${tree}`), `/en/${tree}`);
+  }
 });
 
 // Two addresses for one page is the duplicate-content case the `hreflang`
