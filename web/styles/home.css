@@ -104,15 +104,9 @@
   text-transform: uppercase;
 }
 
-/* ── Terminal frame ────────────────────────────────────────────────────────
-   The placeholder, not the component: no input, no prompt, no boot lines.
-   ADR 0058 and the header of components/home/TerminalPanel.tsx carry the
-   argument; this file only draws it.
-
-   THE CORNER MARKS ARE THE SPEC RAIL'S, in accent rather than steel. Eight
-   gradients rather than eight pseudo-elements, which is how case.css draws
-   `.spec` — one box, no extra nodes, and nothing to keep in step when the
-   panel resizes.                                                            */
+/* ── Terminal ──────────────────────────────────────────────────────────────
+   The frame and the session inside it, J1, ADR 0086. Where there is an input at
+   all — and with it the fixed height — is styles/layout.css's switch.       */
 
 /* The eight gradients are `.marks` in ui.css since H4 — this was the second of
    three copies, and the third is the module card below. What was ever specific
@@ -156,25 +150,15 @@
   color: var(--acc);
 }
 
-/* NO HEIGHT, AND THE SHEET'S 348px IS THE FIRST THING THIS PHASE MEASURED AND
-   THEN DROPPED. The argument for keeping it was `.st-wait`'s — "a wait holds
-   the height the answer will need, so nothing below it moves when the answer
-   arrives" — and it does not carry here. That rule is about a hole that fills
-   in two seconds. This frame stands for four phases, and 348px of it is empty
-   in a screenshot: a visitor does not see a box waiting for stage J, a visitor
-   sees a panel that failed to load. Built it the sheet's way first and looked
-   at it, which is the only way that difference shows up.
-
-   So the body is as tall as what it says. Recorded as a divergence: J1 gives
-   the terminal its height back when there is a session to scroll.
-
-   The scanline is the sheet's; it is a token because G2 derived one. */
 .term-body {
   padding: var(--s-16);
   background-image: repeating-linear-gradient(
     0deg, var(--scanline) 0 1px, transparent 1px 3px
   );
 }
+
+.term-body,
+.term-body .st-log { font: 400 var(--t-mono-12)/var(--lh-mono) var(--mono); }
 
 .term-row {
   display: flex;
@@ -184,12 +168,63 @@
 
 .term-key { color: var(--steel); }
 
-.term-why {
-  margin-block-start: var(--s-16);
-  font: 400 var(--t-mono-11)/var(--lh-mono) var(--mono);
-  color: var(--dim);
-  max-width: none;
+/* Half a row's step is the sheet's 45ms between two lines of one answer. */
+.term-out {
+  flex: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--steel);
+  animation: boot-line calc(var(--row) * var(--d-row) / 2) step-end backwards;
 }
+.term-out[data-line="echo"] { color: var(--ink-2); }
+.term-out[data-line="ink"] { color: var(--ink); }
+.term-out[data-line="dim"] { color: var(--dim); }
+.term-out[data-line="acc"],
+.term-out[data-line="rain"] { color: var(--acc); }
+.term-out[data-line="rain-dim"] { color: var(--acc-edge); }
+.term-out[data-line="amber"] { color: var(--amber); }
+.term-out[data-line="alert"] { color: var(--alert); }
+.term-out:is([data-line="rain"], [data-line="rain-dim"]) { white-space: pre; overflow: hidden; }
+
+.term-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-8);
+  flex: 1;
+  cursor: text;
+}
+
+.term-prompt { font-weight: 600; color: var(--acc); }
+
+.term-field { position: relative; flex: 1; min-inline-size: 0; }
+
+.term-input {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  caret-color: var(--acc);
+}
+
+/* The focus shows on the frame: a ring around one bare line inside a box reads
+   as a second box. */
+.term-input:focus-visible { outline: none; }
+.term:has(.term-input:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
+.term-caret {
+  position: absolute;
+  inset-block-start: .25em;
+  inset-inline-start: 0;
+  inline-size: 8px;
+  block-size: 1.25em;
+  background: var(--acc);
+  pointer-events: none;
+  animation: ts-blink var(--d-caret) step-end infinite;
+}
+.term-input:focus + .term-caret { display: none; }
 
 /* ── Section shells ────────────────────────────────────────────────────────
    Four markers, four empty states. The sheet puts 104px between sections and
@@ -961,7 +996,7 @@
 html[data-boot]:not([data-boot~="frame"]) .term,
 html[data-boot]:not([data-boot~="lines"]) .hero-eyebrow,
 html[data-boot]:not([data-boot~="lines"]) .term-row,
-html[data-boot]:not([data-boot~="lines"]) .term-why,
+html[data-boot]:not([data-boot~="lines"]) .term-line,
 html[data-boot]:not([data-boot~="headline"]) :is(.hero-headline, .hero-sub, .hero-avail) { opacity: 0; }
 
 html[data-boot]:not([data-boot~="rows"]) .trn-row,
@@ -985,11 +1020,11 @@ html[data-boot~="frame"]:not([data-boot~="lines"]) .term-corners {
   animation: boot-corner var(--d-boot-frame) var(--e-snap) backwards;
 }
 
-html[data-boot~="lines"]:not([data-boot~="headline"]) :is(.term-row, .term-why) {
+html[data-boot~="lines"]:not([data-boot~="headline"]) :is(.term-row, .term-line) {
   animation: boot-line var(--d-boot-line) step-end backwards;
 }
-html[data-boot~="lines"]:not([data-boot~="headline"]) .term-row:nth-child(2) { animation-delay: var(--d-boot-line); }
-html[data-boot~="lines"]:not([data-boot~="headline"]) .term-why { animation-delay: calc(2 * var(--d-boot-line)); }
+html[data-boot~="lines"]:not([data-boot~="headline"]) .term-row:nth-child(n + 2) { animation-delay: var(--d-boot-line); }
+html[data-boot~="lines"]:not([data-boot~="headline"]) .term-line { animation-delay: calc(2 * var(--d-boot-line)); }
 
 html[data-boot~="rows"] .trn-row {
   animation: ts-wipe var(--d-wipe) var(--e-wipe) calc(var(--boot-i, 0) * var(--d-boot-row)) backwards;

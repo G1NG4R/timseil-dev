@@ -275,13 +275,6 @@ export const en = {
   // that happened to print it. ADR 0055 is the same move on a class name.
   availability: "Open to junior DevOps and platform roles",
 
-  // The terminal frame. It says what it is instead of standing there greyed
-  // out — STATE.05, and the reason it has no input at all until stage J.
-  homeTerminalWhy:
-    "The command register belongs to a later stage. This frame reports what " +
-    "the page can already ask the API, and takes no input until it can answer " +
-    "one.",
-
   // FOUR SHELLS, AND NOW NONE. `homeSys01Why` stood here until H4,
   // `homeSys02Why` until H5a, `homeSys03Why` until H5b, and `homeSys04Why` until
   // this phase. All four were deleted rather than kept, and the argument has not

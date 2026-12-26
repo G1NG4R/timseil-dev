@@ -287,13 +287,6 @@ const DIVERGENCE = {
     'are .14em and .16em — neither value is a step, and G1\'s "keine halben ' +
     'Pixel" applies to a scale with no fourteen just as much as to a 11.5. ' +
     'Rounded down, as `half-pixel` rounds.',
-  'placeholder-height':
-    'The sheet gives the terminal body 348px and a scrollbar, because there it ' +
-    'is a session. Here it is a frame stage J will fill, and it is as tall as ' +
-    'what it says. Built the sheet\'s way first: 348px of empty box does not ' +
-    'read as a component waiting for a later phase, it reads as one that ' +
-    'failed to load. `.st-wait` holds a height for two seconds; this stands ' +
-    'for four phases, which is a different question with the same shape.',
   // ── U4 ───────────────────────────────────────────────────────────────────
   'six-axes-not-four':
     'The About sheet draws WHAT I RUN as four tiles — EDGE, SERVICES, ' +
@@ -942,9 +935,8 @@ const HOME_MAP = [
     id: 'home-term-body-scrolls',
     sheet: 'homepage', artboard: '1a', width: 1440, line: 89,
     decl: 'overflow-y', says: 'auto',
-    reading: 'the sheet scrolls a session in a fixed 348px body; the placeholder is as tall as what it says and scrolls nothing',
-    measure: { kind: 'computed', selector: '.term-body', prop: 'overflow-y' }, expect: 'visible',
-    diverges: { class: 'placeholder-height', sheet: 'auto' },
+    reading: 'a session scrolls inside its own body, and the page stays where it is',
+    measure: { kind: 'computed', selector: '.term-body', prop: 'overflow-y' }, expect: 'auto',
   },
   {
     id: 'home-section-gap',

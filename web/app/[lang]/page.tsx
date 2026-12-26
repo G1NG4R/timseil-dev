@@ -211,8 +211,8 @@ export default async function Home() {
             `— NO DATA`. Never a spinner and never a blank: "no answer yet" and
             "no answer at all" look the same to a reader, and this page has to
             be honest about both. */}
-        <Suspense fallback={<TerminalPanel status={null} messages={messages} />}>
-          <TerminalPanelLive messages={messages} />
+        <Suspense fallback={<TerminalPanel status={null} commands={null} />}>
+          <TerminalPanelLive locale={locale} />
         </Suspense>
       </div>
 

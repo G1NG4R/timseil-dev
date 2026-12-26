@@ -10,6 +10,12 @@
 #     docker compose -f compose.dev.yaml exec db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
 #
 # Values come from .env — copy .env.example first.
+#
+# NO EDGE IN FRONT, AND THAT IS DELIBERATE — #189. web is on 3000 and api on
+# 8080, so tools/probe.sh, which asks one address for both, cannot run against
+# this stack. The site does not need it to: web reads the api from the server,
+# the terminal included (ADR 0086), and the contact form carries its own origin.
+# One address for `/` and `/api/*` is what production is checked for.
 
 name: timseil-dev
 

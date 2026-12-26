@@ -182,11 +182,6 @@ export const de: Messages = {
   homeTagline: "selbst gelernt, selbst gehostet.",
   availability: "Offen für Junior-Stellen in DevOps und Platform Engineering",
 
-  homeTerminalWhy:
-    "Das Befehlsregister gehört in eine spätere Stufe. Dieser Rahmen berichtet, " +
-    "was die Seite die API schon fragen kann, und nimmt keine Eingabe an, " +
-    "solange er keine beantworten kann.",
-
   // THE FOUR `…Down` SENTENCES NAME THEIR ENDPOINT AND THE PATH DOES NOT MOVE.
   // That is the whole point of them: a reader can go and ask the same address.
   homeSys01Down:
