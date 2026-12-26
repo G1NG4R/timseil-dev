@@ -1188,15 +1188,17 @@ Artboards, die zu 100 % inline gestylt ist. ADR 0053.
 
 `make design` bleibt, wofür es gebaut ist: damit ein Mensch das Blatt danebenlegt.
 
-### Die 404 hat keine 900er-Kante, und das ist kein Fehler
+### Die 404 hat drei Kanten, und die 900 ist das Chrome
 
-`notfound.sweep.spec.ts` erwartet **`[1080, 720]`**. Jede andere Seite hat dort
-eine dritte Zahl, und es ist immer 900 mit denselben drei Schlüsseln —
-`["button", "chromeHead", "nav"]`, also das Chrome. Diese Route rendert außerhalb
-jedes Layouts und kann weder `SiteHeader` noch `SiteFooter` ausführen (ADR 0073,
-ADR 0044). Wer hier eine 900 erwartet, sucht einen Kopf, den es nicht gibt.
+`notfound.sweep.spec.ts` erwartet **`[1080, 900, 720]`**, wie jede andere Seite.
+Die 900 trägt `["button", "chromeHead", "nav"]` und fehlte hier bis H13c, weil
+die Seite ohne Kopf und Fußzeile gerendert wurde (ADR 0073, Nachtrag).
 
-Der 720er trägt dafür **sieben** Bauteile: Displaystufe, `REPLAY GLITCH`, die
+Wirft die 404 im Browser **React-Fehler 418**, liest ein Blatt des Chromes
+`usePathname()` direkt. Die Seite ist unter `/_not-found` vorgerendert, der
+Browser kennt nur die getippte Adresse. Chrome-Blätter fragen `useChromePath()`.
+
+Der 720er trägt **sieben** Bauteile: Displaystufe, `REPLAY GLITCH`, die
 gestapelten Rückwege, die einspaltige Routenliste und drei seitenlokale
 Typstufen. `SWITCH_MOVES` in der Datei zählt sie auf.
 

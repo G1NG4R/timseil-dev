@@ -12,6 +12,31 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## H13c · 25.12.2026 — die 404 in den Bytes und im Chrome
+
+Erledigt: #359 (der Proxy schickt unbekannte `/blog/<slug>` und `/work/<slug>`
+auf eine Adresse ohne Route) und #358 (Kopf und Fußzeile auf der 404,
+`NOT_FOUND_SWITCHES = [1080, 900, 720]`, `.nf-legal` weg). ADR 0073, Nachtrag.
+
+### Gefunden — richtig in den Bytes und trotzdem kaputt
+
+Status, Text, Stylesheet und Kopfzeile stimmten in `response.text()`, und die
+Seite warf im Browser React-Fehler 418. Der Beleg aus H10a („die Bytes, nicht das
+DOM") sieht die eine Hälfte, die Konsole die andere. `notfound.spec.ts` prüft
+jetzt beides, auf drei Adressen.
+
+### Gefunden — nach einem Dependabot-Merge sind die lokalen `node_modules` alt
+
+`package.json` stand auf Next 16.4.6, installiert war 16.4.3, und jeder lokale
+Build lief dagegen, ohne es zu sagen. `npm audit` hilft nicht: es liest das
+Lockfile und meldet den Stand, der **nicht** läuft. Erkennbar ist es mit
+`npm ls --depth=0`, behoben mit `npm ci`.
+
+### Verschoben — die 404 unter `/de` ist englisch
+
+Unverändert seit H10a. Das Sprachmenü der Kopfzeile führt jetzt immerhin nach
+`/de` zurück; die fünf Rückwege im Inhalt führen weiter ins Englische.
+
 ## Abnahme H13b · 25.12.2026 — die 500 steht in Produktion, und ihre Auslöser sind zu
 
 **H13b läuft in Produktion** (`bc03179`, `v0.48.0`), gemessen auf `2a3d766`,

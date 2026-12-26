@@ -37,6 +37,10 @@
 //	/en/about   REDIRECTED to /about     308, so one page has one address
 //	/de/about   left alone               it already names a real route
 //
+// AND SINCE H13c AN ENTRY THAT DOES NOT EXIST IS REWRITTEN TOO, to an address no
+// route matches. lib/notfound/missing.ts says why the page's own `notFound()`
+// comes too late.
+//
 // THIS IS NOT LANGUAGE NEGOTIATION. `Accept-Language` is not read here or
 // anywhere else, and the sheet is why: "KEINE AUTOMATISCHE UMLEITUNG nach
 // Browsersprache. Die URL ist die Wahrheit — sonst schickt ein geteilter Link
@@ -48,7 +52,10 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 
+import { CASE_STUDIES } from "@/content/case-studies/index";
+import { postsOrNull } from "@/lib/content/posts";
 import { canonicalRedirect, rewriteTarget } from "@/lib/i18n/routes";
+import { missingTarget, type Registry } from "@/lib/notfound/missing";
 import { REQUESTED_PATH_HEADER } from "@/lib/notfound/trace";
 import { REQUEST_ID_HEADER, createRequestId } from "@/lib/reqid";
 import {
@@ -58,6 +65,11 @@ import {
   inboundSpan,
   renderTraceparent,
 } from "@/lib/trace";
+
+const REGISTRY: Registry = {
+  posts: () => postsOrNull()?.posts.map((post) => post.slug) ?? null,
+  studies: () => CASE_STUDIES.map((study) => study.slug),
+};
 
 export function proxy(request: NextRequest): NextResponse {
   const inbound = inboundSpan(request.headers);
@@ -102,7 +114,8 @@ export function proxy(request: NextRequest): NextResponse {
     return withRequestId(NextResponse.redirect(url, 308), requestId);
   }
 
-  const target = rewriteTarget(request.nextUrl.pathname);
+  const localized = rewriteTarget(request.nextUrl.pathname);
+  const target = missingTarget(localized ?? request.nextUrl.pathname, REGISTRY) ?? localized;
   const response =
     target === null
       ? NextResponse.next({ request: { headers } })

@@ -43,27 +43,27 @@
 // the <html>, the fonts, the theme script and the stylesheets are this file's
 // job. Everything it imports is the site's own, in the site's own order.
 //
-// WHAT IT CANNOT HAVE, and the honest version rather than the tidy one:
-// `SiteHeader` and `SiteFooter` both call `getDictionary()`, which reads
-// `next/root-params` — and there is no route here to read a parameter from. So
-// the chrome is absent, and ADR 0044's objection to exactly that stands: the
-// footer is "der einzige Weg zu PRIVACY und IMPRINT von einer Fehlerseite aus".
-// The two links are therefore rendered below by hand. That is a second, smaller
-// copy of one row of the footer, and it is written down here rather than
-// explained away.
+// THE CHROME IS HANDED ITS LANGUAGE AND ITS PATH, because this document has
+// neither. There is no route parameter to read, so SiteHeader and SiteFooter take
+// a dictionary (#358); and the address in the bar names no page, so
+// UnresolvedChrome answers for it — components/ChromePath.tsx says what happened
+// before it did.
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { headers } from "next/headers";
 
+import { UnresolvedChrome } from "@/components/ChromePath";
 import { ErrorBudgetSurface } from "@/components/notfound/ErrorBudgetSurface";
 import { MountedRoutes } from "@/components/notfound/MountedRoutes";
 import { NotFoundHero } from "@/components/notfound/NotFoundHero";
 import { RouterTrace } from "@/components/notfound/RouterTrace";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeScript } from "@/components/ThemeScript";
 import { correlationFrom } from "@/lib/correlation";
-import { resolveMessages } from "@/lib/i18n/messages";
+import { dictionaryFor } from "@/lib/i18n/messages";
 import { DEFAULT_LOCALE, localeHref } from "@/lib/i18n/routes";
 import { MOUNTED_COUNT, MOUNTED_ROUTES, type MountedRoute } from "@/lib/notfound/mounted";
 import { REQUESTED_PATH_HEADER, displayPath, routerTraceLines } from "@/lib/notfound/trace";
@@ -151,7 +151,8 @@ export default function GlobalNotFound() {
   // means the five ways out leave the language. That is the backlog entry, not a
   // defect in this file: the fix is a language segment this route does not have.
   const locale = DEFAULT_LOCALE;
-  const { messages } = resolveMessages(locale);
+  const dictionary = dictionaryFor(locale);
+  const { messages } = dictionary;
 
   const descriptions: Record<MountedRoute, string> = {
     "/": messages.notFoundRouteHome,
@@ -169,6 +170,12 @@ export default function GlobalNotFound() {
         <ThemeScript />
       </head>
       <body>
+        <a className="skip" href="#main">
+          {messages.skip}
+        </a>
+        <UnresolvedChrome>
+          <SiteHeader dictionary={dictionary} />
+        </UnresolvedChrome>
         <main id="main" className="col">
           <section className="nf">
             <div className="nf-main">
@@ -197,16 +204,11 @@ export default function GlobalNotFound() {
               }))}
               cvHint={messages.notFoundCvHint}
             />
-
-            {/* ADR 0044's two links, by hand, because the real footer cannot
-                render here. Not a footer: one row, the two pages an error page
-                is legally obliged to keep reachable. */}
-            <p className="nf-legal">
-              <a href={localeHref(locale, "/privacy")}>{messages.privacy}</a>
-              <a href={localeHref(locale, "/imprint")}>{messages.imprint}</a>
-            </p>
           </section>
         </main>
+        <UnresolvedChrome>
+          <SiteFooter dictionary={dictionary} />
+        </UnresolvedChrome>
       </body>
     </html>
   );

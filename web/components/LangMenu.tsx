@@ -5,15 +5,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { useChromePath } from "@/components/ChromePath";
+import { languageHref } from "@/lib/chrome";
 import {
   LOCALES,
   LOCALE_NAMES,
   localeHref,
   localeOf,
-  switchLocale,
 } from "@/lib/i18n/routes";
 
 /** What the panel says around the three rows. Four strings rather than the
@@ -61,7 +61,7 @@ export interface LangStrings {
  *      ring, Enter and Space for free.
  */
 export function LangMenu({ strings }: { strings: LangStrings }) {
-  const pathname = usePathname();
+  const pathname = useChromePath();
   const router = useRouter();
 
   // The URL decides which language is selected, and nothing else does. The
@@ -102,7 +102,7 @@ export function LangMenu({ strings }: { strings: LangStrings }) {
     const target = LOCALES[index];
     close();
     if (target === current) return;
-    router.push(switchLocale(pathname, target));
+    router.push(languageHref(pathname, target));
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {

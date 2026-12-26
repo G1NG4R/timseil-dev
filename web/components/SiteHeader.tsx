@@ -25,8 +25,7 @@ import { StatusDot } from "@/components/state/StatusDot";
 import { Wordmark } from "@/components/Wordmark";
 import { footerHealthNow } from "@/lib/api/readers";
 import { hasLog, postsOrNull } from "@/lib/content/posts";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { navLabels, type Messages } from "@/lib/i18n/messages";
+import { navLabels, type Messages, type RouteDictionary } from "@/lib/i18n/messages";
 import { stateLabel } from "@/lib/state/words";
 
 /**
@@ -43,8 +42,8 @@ import { stateLabel } from "@/lib/state/words";
  * the button, nothing else. `.nav-desktop` is that group, which is exactly what
  * layout.css has been hiding at 900 since G1.
  */
-export async function SiteHeader() {
-  const { messages, textLang } = await getDictionary();
+export function SiteHeader({ dictionary }: { dictionary: RouteDictionary }) {
+  const { messages, textLang } = dictionary;
   const labels = navLabels(messages);
   // THE ONE READ THE CHROME MAKES, AND IT STAYS INSIDE THE STATIC SHELL.
   // `readdirSync` is synchronous and touches files that are in the image, so it

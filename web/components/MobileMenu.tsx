@@ -6,17 +6,16 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { type ReactNode, useRef, useState } from "react";
 
+import { useChromePath } from "@/components/ChromePath";
 import { Clock } from "@/components/Clock";
-import { type NavId, activeNav, navEntries } from "@/lib/chrome";
+import { type NavId, activeNav, languageHref, navEntries } from "@/lib/chrome";
 import {
   LOCALES,
   LOCALE_NAMES,
   localeHref,
   localeOf,
-  switchLocale,
 } from "@/lib/i18n/routes";
 
 /** The words this menu says around the links. A client component, so these
@@ -81,7 +80,7 @@ export function MobileMenu({
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const closer = useRef<HTMLButtonElement>(null);
-  const pathname = usePathname();
+  const pathname = useChromePath();
   const active = activeNav(pathname);
   const locale = localeOf(pathname);
 
@@ -190,7 +189,7 @@ export function MobileMenu({
             {LOCALES.map((code) => (
               <Link
                 key={code}
-                href={switchLocale(pathname, code)}
+                href={languageHref(pathname, code)}
                 className="menu-lang"
                 aria-current={code === locale}
                 onClick={hide}

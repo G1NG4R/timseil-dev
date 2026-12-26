@@ -5,8 +5,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
+import { useChromePath } from "@/components/ChromePath";
 import { type NavId, activeNav, navEntries } from "@/lib/chrome";
 import { localeHref, localeOf } from "@/lib/i18n/routes";
 import { SCRAMBLE_PASSES, parseMs, scrambleFrame } from "@/lib/scramble";
@@ -102,7 +102,7 @@ export function NavLinks({
    *  LangMenu's reason: every prop here is serialised into every page. */
   mainAria: string;
 }) {
-  const pathname = usePathname();
+  const pathname = useChromePath();
   const active = activeNav(pathname);
   const locale = localeOf(pathname);
 
