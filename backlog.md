@@ -12,6 +12,31 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## Abnahme J1 · 26.12.2026 — live, `c3a80b6`, `v0.52.0`
+
+Zeuge 1168 von 1168 je Pfad auf `/`, `/work` und `/api/health`, davon 17 s ohne
+Probe; er lief noch rund 14 s über den Start des neuen Prozesses hinaus.
+`check-deployed` 8 Behauptungen grün; zehn von zehn Lesungen mit derselben
+Startzeit.
+
+Das Terminal bei 1440 auf `/` und `/de`, mit Maus und Tastatur bedient: Ein Klick
+in den leeren Rahmen setzt den Cursor, elf Befehle antworten mit Produktionsdaten,
+das `<img …>` ist eine Textzeile, kein Dialog, keine Anfrage beim Tippen, keine
+Konsolenmeldung, die Seite behält ihre Höhe. Bei 390 mit Finger steht `[SOON]`,
+und es gibt keine Eingabe.
+
+### Gefunden
+
+- **Der Footer ist bei 390 mit Finger 27 px zu breit, auf der Startseite.**
+  `.theme-row` endet bei 417, ohne Finger passt sie. H3 hat dieselben Zahlen am
+  01.09.2026 als Emulation des Rigs verworfen. Das war falsch: Es ist die Reihe
+  der Theme-Schalter, die mit Finger je 44 px breit sind. Alle Seiten mit diesem
+  Footer trifft es vermutlich gleich. Nicht von J1, ein Issue fehlt.
+- **CLS 0,0011 während der Tipp-Sitzung, 0 beim bloßen Laden.** Vermutung, nicht
+  gemessen: `matrix` schiebt die Eingabezeile länger als eine halbe Sekunde nach
+  dem Tastendruck weiter, und dann zählt der Browser es nicht mehr als Folge der
+  Eingabe.
+
 ## J1 · 26.12.2026 — das Terminal antwortet, und Tippen kostet keine Anfrage
 
 #480, ADR 0086. Zehn Befehle und einer, den die Hilfe nicht nennt. Die Antworten
