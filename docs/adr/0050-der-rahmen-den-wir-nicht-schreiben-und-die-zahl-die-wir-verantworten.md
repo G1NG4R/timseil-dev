@@ -162,3 +162,24 @@ zerstören, die alle so gemessen wurden.
 `web/.next/server/app/[lang]/page_client-reference-manifest.js` (`clientModules`) ·
 `docs/build-plan.md` Zeile 1339 und Zeile 227 · Issue #237 · Issue #35 ·
 ADR 0046 (warum `en.html`) · `backlog.md`, 29.08.2026, G7
+
+## Nachtrag vom 26.12.2026 — ein gemischter Chunk zählt als unserer (#301)
+
+Seit H3 hängt an einem Chunk zugleich `next/link` und eigener Code, und das
+Werkzeug verweigerte die Zahl. Bis J1 maß deshalb niemand den eigenen Anteil.
+
+**Entscheidung:** Ein Chunk außerhalb von `rootMainFiles` zählt ganz als eigener
+Code, sobald ihn ein eigenes Modul braucht. Er ist auf der Seite, weil wir etwas
+importiert haben. Die Zahl ist damit eine Obergrenze: Sie enthält auch das
+Framework, das unsere Importe mitziehen.
+
+**Warum nicht genauer.** Das Manifest nennt die Chunks, die ein Modul zum Laden
+braucht, nicht die, in denen es liegt. Gemessen mit Source Maps: Im Chunk von
+`TerminalSession` und `HeadlineDecode` steht `next/link` im Manifest und mit
+keinem Byte im Code. Umgekehrt trägt der Chunk von `global-error.tsx` `next/link`,
+ohne dass das Manifest es dort nennt. Eine Aufteilung nach Modulen bräuchte einen
+zweiten Build mit Source Maps und bliebe nach gzip trotzdem eine Schätzung.
+
+**Die Budgets bleiben.** Gemessen auf dem Stand von `6969fbc`: Rahmen 135 316 B,
+eigener Code 21 399 B von 15 903, Summe 156 715 B von 150 000. Beide Grenzen sind
+gerissen. Das ist ein Befund und kein Grund, sie anzuheben.

@@ -17,11 +17,12 @@
 #   build-manifest.json  polyfillFiles  the noModule polyfill, which a browser
 #                                       that understands modules never fetches
 #                        rootMainFiles  the framework bootstrap chunks
-#   page_client-reference-manifest.js   which client MODULE sits in which chunk,
+#   page_client-reference-manifest.js   which chunks a client MODULE needs,
 #                                       written by the compiler itself
 #
-# A chunk is ours if at least one module in it is not under node_modules. A chunk
-# that holds both is not classified but REFUSED — see the mixed case below.
+# A chunk outside the bootstrap is ours as soon as one of our modules needs it,
+# whatever else it carries. The manifest cannot say more: it lists the chunks a
+# module loads, not the ones its bytes are in. ADR 0050, addendum; #301.
 #
 # IT BUILDS EVERY TIME, and there is no flag to skip it. A stale `.next` is older
 # than the tree that produced it, and a quietly outdated number here is worse
@@ -123,21 +124,14 @@ for src in $srcs; do
   case "$roots" in *"$src"*) kind=framework ;; esac
 
   if [ -z "$kind" ]; then
-    owned=0; vendored=0
+    vendored=0
     for mod in $(printf '%s\n' "$modules" | awk -F'\t' -v c="$src" '$2 == c { print $1 }'); do
       case "$mod" in
         *node_modules/*) vendored=1 ;;
-        *)               owned=1 ;;
+        *)               kind=own ;;
       esac
     done
-    # A chunk carrying both would make either answer a lie. Stage H can produce
-    # one by putting a page component next to a framework import; better loud
-    # here than a quietly wrong total.
-    if [ "$owned" = 1 ] && [ "$vendored" = 1 ]; then
-      die "$src holds framework and our own modules — the split no longer holds"
-    fi
-    [ "$owned" = 1 ] && kind=own
-    [ "$vendored" = 1 ] && kind=framework
+    [ -n "$kind" ] || [ "$vendored" = 0 ] || kind=framework
   fi
 
   [ -n "$kind" ] || die "$src is in no manifest — it cannot be attributed"
