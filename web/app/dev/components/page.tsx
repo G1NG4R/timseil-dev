@@ -43,7 +43,7 @@ import { sessionLines } from "@/lib/contact/log";
 import type { ContactRequest } from "@/lib/contact/payload";
 import { CONTACT_STATE_KEYS, type ContactStateKey } from "@/lib/contact/states";
 import { DOWN, WAITING, readOk } from "@/lib/state/read";
-import { retryLine, waitLine } from "@/lib/state/retry";
+import { waitLine } from "@/lib/state/retry";
 import { MARKS, STATE_KEYS, stateLabel, type DayState, type StateKey } from "@/lib/state/words";
 
 /**
@@ -586,16 +586,13 @@ export default function GalleryPage() {
             <ErrorPanel source="ops-api" status={503} statusText="Service Unavailable" />
           </div>
           <div className="gal-case">
-            {/* The one honest caller retryLine() has until H8 builds a form
-                that actually tries again. lib/state/retry.ts says so itself. */}
-            <span className="gal-case-label">with a retry counter</span>
+            <span className="gal-case-label">with a heading</span>
             <ErrorPanel
               heading="CONTACT"
               source="mail"
               status={429}
               statusText="Too Many Requests"
               lastGoodAt="2026-08-29T17:59:01Z"
-              retry={retryLine(30, 2, 5)}
             />
           </div>
           <div className="gal-case">

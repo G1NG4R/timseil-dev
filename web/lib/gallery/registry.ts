@@ -413,7 +413,7 @@ export const PARTS: readonly Part[] = [
   {
     id: "ErrorPanel",
     where: "jede seite mit einem gemessenen wert",
-    states: ["ohne antwort", "mit status", "mit retry-zeile", "ohne letzte messung"],
+    states: ["ohne antwort", "mit status", "ohne letzte messung"],
     origin: "g6",
     module: "components/state/ErrorPanel.tsx",
     owedBy: null,

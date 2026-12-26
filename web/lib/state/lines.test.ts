@@ -25,22 +25,19 @@ describe("utcHm", () => {
 });
 
 describe("errorLines writes a log, not an apology", () => {
-  it("writes the three lines the sheet draws", () => {
+  it("writes the status and the last good measurement", () => {
     assert.deepEqual(
       errorLines({
         source: "ops-api",
         status: 503,
         statusText: "Service Unavailable",
         lastGoodAt: "2026-08-29T14:02:53Z",
-        retry: "retry in 30s · 2/5",
       }),
-      ["ops-api: 503 service unavailable", "last good measurement: 14:02 UTC", "retry in 30s · 2/5"],
+      ["ops-api: 503 service unavailable", "last good measurement: 14:02 UTC"],
     );
   });
 
-  it("drops the retry line when nothing retries", () => {
-    // This site does not retry — #157 was settled with "accept and measure" —
-    // so this is the shape every caller in web/ produces today.
+  it("writes the same two lines when nothing was ever measured", () => {
     const lines = errorLines({ source: "ops-api", status: 503, statusText: "Service Unavailable" });
     assert.equal(lines.length, 2);
     assert.equal(lines[1], `last good measurement: ${NO_DATA}`);
@@ -125,8 +122,8 @@ describe("the digest line", () => {
     assert.equal(errorLines({ source: "web", status: 500, digest: "   " }).at(-1), `digest: ${NO_DATA}`);
   });
 
-  it("stands after the retry line, not before it", () => {
-    const lines = errorLines({ source: "web", status: 500, retry: "attempt 2", digest: "824995547" });
-    assert.deepEqual(lines, ["web: 500", `last good measurement: ${NO_DATA}`, "attempt 2", "digest: 824995547"]);
+  it("stands after the measurement line, not before it", () => {
+    const lines = errorLines({ source: "web", status: 500, digest: "824995547" });
+    assert.deepEqual(lines, ["web: 500", `last good measurement: ${NO_DATA}`, "digest: 824995547"]);
   });
 });

@@ -63,8 +63,6 @@ export interface ErrorInput {
   readonly statusText?: string | null;
   /** When the last usable measurement was taken, as an ISO timestamp. */
   readonly lastGoodAt?: string | null;
-  /** A line from retryLine(), or nothing. This page may not retry at all. */
-  readonly retry?: string | null;
   /**
    * The framework's hash of the error, for the panels that have one.
    *
@@ -87,9 +85,9 @@ export interface ErrorInput {
 /**
  * The error panel's lines, in the order the sheet draws them.
  *
- * TWO LINES ALWAYS, THE THIRD ONLY IF IT IS TRUE. The retry line is dropped when
- * there is nothing to retry, because a counter over a page that never tries
- * again is an invented number in a monospace font.
+ * TWO LINES ALWAYS, AND THE DIGEST WHERE THERE IS ONE. The sheet's third line,
+ * `retry in 30s · 2/5`, is not here: nothing on this site schedules an attempt
+ * or caps one, so the counter would be an invented number (#231, ADR 0078).
  *
  * The second line is NOT dropped when there is no timestamp — it says
  * `— NO DATA`, the same word every other empty value on this site uses. Leaving
@@ -104,9 +102,6 @@ export function errorLines(input: ErrorInput): string[] {
 
   const at = utcHm(input.lastGoodAt);
   lines.push(at === null ? `last good measurement: ${NO_DATA}` : `last good measurement: ${at} UTC`);
-
-  const retry = clean(input.retry ?? "");
-  if (retry !== "") lines.push(retry);
 
   // Last, because it is the line you copy rather than the line you read. See
   // ErrorInput.digest for why `undefined` and `null` part ways here.
