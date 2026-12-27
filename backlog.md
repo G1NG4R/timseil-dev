@@ -12,6 +12,23 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## #429 · 27.12.2026 — der flackernde Kontakt-Test hatte recht
+
+Kein Lastproblem, ein Fehler der Seite. Der Test tippte und sendete, bevor React
+im Browser bereit war. Mit künstlich verzögerten Skripten in jedem Lauf nachgestellt.
+
+### Gefunden
+
+- **Zu früh gesendet hieß: nichts gesendet.** Der Browser schickte das Formular
+  selbst ab, als Seitenaufruf mit allen Feldern in der Adresse. Der Knopf ist
+  jetzt gesperrt, bis die Seite antworten kann.
+- **Zu früh getippt hieß: Text weg.** React leerte die Felder beim Start. Jetzt
+  wird übernommen, was schon dasteht.
+- **Der Zähl-Test aus demselben Issue** ist seit `22b9035` (25.12.) nicht mehr
+  rot geworden. Er zählte, bevor die Seite fertig gestreamt war.
+- **`notfound` „five ways out“ (26.12.)** war dieselbe Sorte: zwei Kopien des
+  Panels während des Streamens. Wartet seitdem auf `settled`.
+
 ## #301 · 27.12.2026 — `/` liegt wieder unter beiden Budgets
 
 Eigener Code 14.610 B von 15.903, Summe 149.724 B von 150.000 (vorher 21.399 und

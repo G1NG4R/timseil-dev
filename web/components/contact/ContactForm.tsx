@@ -32,7 +32,7 @@
 
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -209,6 +209,12 @@ export function ContactForm({ copy }: { copy: ContactCopy }) {
   // the hydration pass count nothing down.
   const second = useSyncExternalStore(subscribeClock, secondSnapshot, secondServerSnapshot);
 
+  // The server snapshot is zero, so this turns true once React answers the
+  // submit. Before that the browser would answer it: a GET with every field in
+  // the address, and nothing sent (#429). A disabled submit button also stops
+  // Enter in a field.
+  const ready = second !== 0;
+
   // Both operands are seconds, so this is a subtraction and not a conversion.
   const waitSec = freeAt === null || second === 0 ? 0 : secondsLeft(freeAt, second);
   const waiting = waitSec > 0;
@@ -261,6 +267,26 @@ export function ContactForm({ copy }: { copy: ContactCopy }) {
     answeredAt: answer?.answeredAt ?? null,
     retry,
   });
+
+  // WHAT WAS TYPED BEFORE REACT WAS HERE. Hydration leaves it in the fields and
+  // the next render would empty them again, because `draft` never heard of it
+  // (#429). A layout effect runs between the two. The dwell clock starts now
+  // rather than at the first key, which nobody measured.
+  const form = useRef<HTMLFormElement>(null);
+  useLayoutEffect(() => {
+    if (form.current === null) return;
+    const typed = new FormData(form.current);
+    const read = (name: string) => {
+      const value = typed.get(name);
+      return typeof value === "string" ? value : "";
+    };
+    const early: Draft = { name: read("name"), email: read("email"), message: read("message") };
+
+    setHoneypot(read("company"));
+    if (Object.values(early).every((value) => value === "")) return;
+    setDraft(early);
+    setClock({ openedAt: performance.now(), dwellMs: 0, tsAt: Date.now() });
+  }, []);
 
   // `at` IS READ BY THE HANDLER AND PASSED IN, rather than read here. A
   // function declared in a component body could be called during render for all
@@ -417,7 +443,7 @@ export function ContactForm({ copy }: { copy: ContactCopy }) {
 
   return (
     <div className="cf">
-      <form className="cf-form" noValidate onSubmit={(event) => {
+      <form className="cf-form" noValidate ref={form} onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}>
@@ -475,7 +501,7 @@ export function ContactForm({ copy }: { copy: ContactCopy }) {
               that removes the line from the log. A button that stayed live
               through a 429 would invite the visitor to spend a request finding
               out what the api has already told this page. */}
-          <Button disabled={phase === "sending" || waiting} type="submit">
+          <Button disabled={!ready || phase === "sending" || waiting} type="submit">
             SEND →
           </Button>
         </div>
