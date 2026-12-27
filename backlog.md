@@ -12,6 +12,29 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## Abnahme J2 · 27.12.2026 — live, `c0a0dd2`, `v0.53.0`
+
+Zeuge 456 von 456 je Pfad auf `/`, `/work` und `/api/health`, davon 5 s ohne
+Probe; er lief rund 12 s über den Start des neuen Prozesses hinaus.
+`check-deployed` 8 Behauptungen grün; zehn von zehn Lesungen mit derselben
+Startzeit.
+
+Das Terminal in Produktion, nur mit Tastatur, bei 1440 auf `/` und `/de` und bei
+719 und 390 auf `/`: `Tab` erreicht den Sprunglink, `Enter` landet in der Eingabe.
+Verlauf, Vervollständigung und `Ctrl+L` tun, was sie sollen. Die Live-Region trägt
+bei `help` und `projects` die Antwort, bei `stack` nur „14 lines, printed above the
+input". Keine Anfrage beim Tippen, keine Konsolenmeldung, kein Überlauf. Mit Finger
+bei 390 und ohne JavaScript bei 1440 stehen elf Zeilen Befehlsliste und keine
+Eingabe.
+
+### Gefunden
+
+- **Der Tausch davor hat eine Anfrage verloren.** `6607955` (#548): `/work`
+  389 × 200 und **1 × 503**, `/` und `/api/health` je 390 × 200. Die 503 liegt auf
+  01:10:03Z (± 2 s), rund 11 s nach dem Start des neuen `api`-Prozesses, und damit
+  im bekannten Band von #304. Danach 60 von 60 auf sechs Seiten. Die Tausche von
+  `6d0cf80` (#547, 403 je Pfad) und `c0a0dd2` (#549) waren sauber.
+
 ## J2 · 27.12.2026 — das Terminal geht ohne Maus, `cv` fehlt noch
 
 Verlauf, `Tab`, `Ctrl+L`, Ansagen für Screenreader und eine lesbare Befehlsliste,
