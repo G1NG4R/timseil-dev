@@ -183,3 +183,30 @@ zweiten Build mit Source Maps und bliebe nach gzip trotzdem eine Schätzung.
 **Die Budgets bleiben.** Gemessen auf dem Stand von `6969fbc`: Rahmen 135 316 B,
 eigener Code 21 399 B von 15 903, Summe 156 715 B von 150 000. Beide Grenzen sind
 gerissen. Das ist ein Befund und kein Grund, sie anzuheben.
+
+## Nachtrag vom 27.12.2026 — wieder unter beiden Grenzen (#301)
+
+Gemessen mit `make bundle-size`: eigener Code 14 610 B von 15 903, Summe
+149 724 B von 150 000, Rahmen 135 114 B. Vorher 21 399 und 156 715. Keine Grenze
+wurde angehoben.
+
+**Was gegangen ist:**
+
+- `next/link` in `RenderFailed`. Es lag dadurch ein zweites Mal auf jeder Seite.
+  Der Weg nach Hause ist dort ein gewöhnlicher Link: Eine Seite, die gerade
+  gescheitert ist, lädt besser neu.
+- Der Rumpf der Fehlerseite in `app/[lang]/error.tsx`. Next liefert `error.tsx`
+  und `global-error.tsx` auf jeder Seite aus, der Rumpf kam also doppelt. Jetzt
+  lädt `error.tsx` ihn nach. Das kostet im Fehlerfall eine Anfrage; scheitert auch
+  die, übernimmt `global-error`, das den Rumpf fest enthält. Ein Test blockiert
+  genau diese Anfrage.
+- Register, Puffer und Regen des Terminals. Sie laden, sobald jemand in die
+  Eingabe geht. Danach kostet Tippen weiterhin keine Anfrage. Kommt der Code
+  nicht, sagt das Terminal das, und der nächste Befehl versucht es noch einmal.
+- Der Fuß des Handy-Menüs. Er ist offen wie geschlossen derselbe und kommt fertig
+  vom Server.
+- Der Text der zwei Kopf-Skripte. Er steht schon im Dokument und lag über
+  gemeinsame Module ein zweites Mal im Bundle.
+
+**Verworfen:** Teile erst gleich nach der Hydration zu laden. Das hätte die Zahl
+gesenkt und jedem Besucher dieselben Bytes geschickt.

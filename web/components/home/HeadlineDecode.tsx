@@ -5,7 +5,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { decodeFrame, decodeLines } from "@/lib/boot";
+import { decodeFrame, decodeLines } from "@/lib/decode";
 import { parseMs } from "@/lib/scramble";
 
 /** The index of the first character of every line, as the browser wrapped it. */

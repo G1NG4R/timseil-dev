@@ -213,6 +213,23 @@ test("the French 500 is English and the block says so", async ({ page }) => {
   await expect(page.getByRole("button", { name: ERROR_WORDS.retry })).toBeVisible();
 });
 
+// THE BROKEN CASE OF THE BROKEN PAGE. error.tsx fetches its body when something
+// fails, so that request can fail as well. global-error carries the same body
+// statically, and this holds it to that.
+test("the 500 still arrives when its own code does not", async ({ page }) => {
+  const document = await (await page.request.get(ERROR_IN_A_HOLE)).text();
+  await page.route("**/_next/static/chunks/*.js", (route) => {
+    const file = new URL(route.request().url()).pathname;
+    return document.includes(file) ? route.continue() : route.abort();
+  });
+
+  await page.goto(ERROR_IN_A_HOLE);
+
+  await expect(page.locator(".er-head")).toHaveText("RENDER FAILED");
+  await expect(page.locator(".er-lede")).toHaveText(ERROR_WORDS.rootLede);
+  await expect(page.getByRole("button", { name: "TRY AGAIN" })).toBeVisible();
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // H13b · the failure no `error.tsx` can catch
 

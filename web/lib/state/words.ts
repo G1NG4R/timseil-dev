@@ -17,6 +17,8 @@
 import type { components } from "../api/schema";
 import type { Messages } from "../i18n/messages/en.ts";
 
+import { NO_DATA } from "./no-data.ts";
+
 /**
  * One day of the operation grid, as the contract enumerates it.
  *
@@ -137,8 +139,7 @@ export interface StateMark {
   readonly pulse: boolean;
 }
 
-/** What a cell says when there is nothing to say. The one definition. */
-export const NO_DATA = "— NO DATA";
+export { NO_DATA };
 
 /**
  * What a surface says when the component that fills it belongs to a later

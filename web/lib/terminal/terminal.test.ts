@@ -6,12 +6,12 @@ import type { Training } from "../api/training.ts";
 import { NO_DATA } from "../state/words.ts";
 
 import { type TerminalReads, terminalCommands } from "./commands.ts";
+import { createEngine } from "./engine.ts";
+import { INPUT_MAX, PROMPT } from "./input.ts";
 import { RAIN_COLUMNS, RAIN_ROWS, rainRow } from "./matrix.ts";
 import {
   BUFFER_MAX,
   EMPTY_BUFFER,
-  INPUT_MAX,
-  PROMPT,
   append,
   clear,
   echo,
@@ -154,5 +154,45 @@ describe("the rain", () => {
   it("draws a different row each time", () => {
     assert.notEqual(rainRow(7, 0).text, rainRow(7, 2).text);
     assert.notEqual(rainRow(7, 0).text, rainRow(8, 0).text);
+  });
+});
+
+describe("the running session", () => {
+  const commands = terminalCommands(NOTHING, "en");
+
+  function session(step: number | null) {
+    const seen: { lines: readonly { text: string }[] } = { lines: [] };
+    const engine = createEngine(
+      (lines) => {
+        seen.lines = lines;
+      },
+      () => step,
+    );
+    return { engine, texts: () => seen.lines.map((line) => line.text) };
+  }
+
+  it("lets the rain end by itself", (t) => {
+    t.mock.timers.enable({ apis: ["setInterval"] });
+    const { engine, texts } = session(10);
+    engine.submit(commands, "matrix");
+    t.mock.timers.tick(1_000);
+    assert.equal(texts().length, 1 + RAIN_ROWS + 1);
+    assert.equal(texts().at(-1), "…ok. back to work.");
+  });
+
+  it("is silent when interrupted without rain", () => {
+    const { engine, texts } = session(null);
+    engine.interrupt();
+    assert.deepEqual(texts(), []);
+  });
+
+  it("stops the rain for the next command", (t) => {
+    t.mock.timers.enable({ apis: ["setInterval"] });
+    const { engine, texts } = session(10);
+    engine.submit(commands, "matrix");
+    t.mock.timers.tick(20);
+    engine.submit(commands, "clear");
+    t.mock.timers.tick(1_000);
+    assert.deepEqual(texts(), ["buffer cleared — type help"]);
   });
 });

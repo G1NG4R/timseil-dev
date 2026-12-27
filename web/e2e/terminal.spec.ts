@@ -65,6 +65,17 @@ test.describe("from 720 on", () => {
     await expect(input(page)).toHaveValue("");
   });
 
+  test("a terminal that cannot load says so, and the next command tries again", async ({ page }) => {
+    const chunks = "**/_next/static/chunks/*.js";
+    await page.route(chunks, (route) => route.abort());
+    await run(page, "whoami");
+    await expect(output(page).last()).toHaveText("the terminal did not load — reload the page");
+
+    await page.unroute(chunks);
+    await run(page, "whoami");
+    await expect(output(page).first()).toHaveText("tim@vps:~$ whoami");
+  });
+
   test("markup typed as a command is a line of text", async ({ page }) => {
     const typed = "<img src=x onerror=alert(1)>";
     let dialogs = 0;

@@ -2,7 +2,9 @@
 // evaluated: nothing here builds a path, a URL or markup from what was typed.
 // ADR 0086.
 //
-// NOTHING IMPORTED: this is the half the browser downloads.
+// Only input.ts is imported: the browser downloads this half.
+
+import { PROMPT, clip } from "./input.ts";
 
 export type LineTone = "echo" | "ink" | "steel" | "dim" | "acc" | "amber" | "alert" | "rain" | "rain-dim";
 
@@ -28,14 +30,8 @@ export interface Buffer {
   readonly lines: readonly BufferLine[];
 }
 
-export const PROMPT = "tim@vps:~$";
-export const INPUT_MAX = 200;
 export const BUFFER_MAX = 500;
 export const EMPTY_BUFFER: Buffer = { next: 0, lines: [] };
-
-export function clip(raw: string): string {
-  return raw.slice(0, INPUT_MAX);
-}
 
 /** A `Map` and not an object, so `__proto__` and `constructor` are unknown. */
 export function register(commands: readonly Command[]): ReadonlyMap<string, Command> {

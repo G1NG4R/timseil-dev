@@ -20,7 +20,7 @@
 // React drops the attribute entirely when `nonce` is undefined, so the rendered
 // tag today is exactly the tag the handoff drew.
 
-import { THEME_SNIPPET } from "@/lib/theme";
+import { THEME_SNIPPET } from "@/lib/theme-snippet";
 
 export function ThemeScript({ nonce }: { nonce?: string }) {
   // The content is a constant this repo wrote, built from THEME_IDS — no value
