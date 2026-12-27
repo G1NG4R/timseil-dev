@@ -24,7 +24,7 @@ export function PostSummary({ summary, messages }: { summary: string; messages: 
           wrapping rather than paragraphs. Rendering them as written would put
           hard breaks mid-sentence at 390; the text is one paragraph and is
           re-wrapped by the browser. */}
-      <p>{summary.replaceAll("\n", " ")}</p>
+      <p lang="en">{summary.replaceAll("\n", " ")}</p>
     </section>
   );
 }

@@ -52,7 +52,7 @@ function neighbourCard({
         </>
       ) : (
         <Link href={href}>
-          <span className="post-neighbour-title">{post.title}</span>
+          <span className="post-neighbour-title" lang="en">{post.title}</span>
           <span className="post-neighbour-meta">
             {post.published} · {raw === null ? "" : minutesLabel(readingSize(raw))}
           </span>

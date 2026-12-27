@@ -61,8 +61,8 @@ export function PostHeader({
         )}
       </p>
 
-      <h1>{post.title}</h1>
-      <p className="post-deck">{post.deck}</p>
+      <h1 lang="en">{post.title}</h1>
+      <p className="post-deck" lang="en">{post.deck}</p>
 
       <dl className="post-meta">
         <div>

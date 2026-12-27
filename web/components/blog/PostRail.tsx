@@ -49,7 +49,7 @@ export function PostRail({
           <p className="post-rail-label" id="post-toc-label">
             {messages.blogContents}
           </p>
-          <ol>
+          <ol lang="en">
             {entries.map((entry) => (
               <li key={entry.id}>
                 <span aria-hidden="true">{entry.number}</span>

@@ -31,7 +31,7 @@ import { STATION_KEYS, STATION_PROSE_EN } from "../lib/about/trajectory";
 import { STATION_PROSE_DE } from "../lib/about/trajectory.de";
 import { de } from "../lib/i18n/messages/de";
 import { en } from "../lib/i18n/messages/en";
-import { HAS_LOG, MOBILE_BREAKPOINT } from "./widths";
+import { HAS_LOG, MOBILE_BREAKPOINT, OLDEST_POST } from "./widths";
 
 /** The width this project is running at. home.spec.ts's idiom, unchanged. */
 function widthOf(page: Page): number {
@@ -368,6 +368,36 @@ test.describe("the English islands", () => {
     const wrong = logs.filter((lang) => lang !== "en");
     expect(wrong, "a log block claims the wrong language").toEqual([]);
   });
+
+  // A POST'S OWN WORDS LEAVE ITS BODY. The title, the dek and the summary are
+  // quoted by the homepage, the index, the crumb and the header, all outside
+  // `.post-body`, and each of them was German by inheritance until M2's audit.
+  for (const route of ["/de", "/de/blog", `/de/blog/${OLDEST_POST?.slug ?? ""}`]) {
+    test(`${route} says that a post's title and dek are English`, async ({ page }) => {
+      test.skip(OLDEST_POST === null, "no entry on disk to quote");
+      if (OLDEST_POST === null) return;
+      await page.goto(route);
+      await expect(page.locator("#main")).toBeVisible();
+
+      const quoted = await page.evaluate(
+        (words) => {
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          const found: { text: string; lang: string | null | undefined }[] = [];
+          while (walker.nextNode()) {
+            const text = walker.currentNode.textContent?.trim() ?? "";
+            const parent = walker.currentNode.parentElement;
+            if (!words.includes(text) || parent?.closest("script")) continue;
+            found.push({ text, lang: parent?.closest("[lang]")?.getAttribute("lang") });
+          }
+          return found;
+        },
+        [OLDEST_POST.title, OLDEST_POST.deck],
+      );
+
+      expect(new Set(quoted.map(({ text }) => text)).size, "the post is not quoted here").toBe(2);
+      expect(quoted.filter(({ lang }) => lang !== "en")).toEqual([]);
+    });
+  }
 
   // THE WORD U8a's ACCEPTANCE FOUND, AS AN ASSERTION. `SOURCE:` sat in
   // OpsStrip.tsx as a bare text node between two expressions, so neither C5's

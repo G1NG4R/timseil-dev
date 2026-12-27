@@ -55,7 +55,7 @@ export function LogRow({ post, href }: { post: PostMeta; href: string }) {
         <time className="log-date" dateTime={post.published}>
           {post.published}
         </time>
-        <span className="log-text">
+        <span className="log-text" lang="en">
           <span className="log-title">{post.title}</span>
           <span className="log-deck">{post.deck}</span>
         </span>

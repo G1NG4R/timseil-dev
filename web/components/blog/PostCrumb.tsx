@@ -29,7 +29,7 @@ export function PostCrumb({
       {" / "}
       <time dateTime={published}>{published}</time>
       {" / "}
-      <span className="here">{title}</span>
+      <span className="here" lang="en">{title}</span>
     </p>
   );
 }
