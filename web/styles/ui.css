@@ -126,7 +126,6 @@
   border-radius: var(--radius);
   color: var(--ink);
   font: 400 var(--t-body-13)/1.7 var(--mono);
-  outline: none;
   transition: border-color var(--d-color) linear;
 }
 

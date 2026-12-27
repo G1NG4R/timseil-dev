@@ -12,6 +12,62 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## M2 vorgearbeitet · 27.12.2026 — Tastatur und axe, der Screenreader fehlt noch
+
+Produktions-Build mit echten Daten, zehn Adressen auf Englisch, Deutsch und
+Französisch bei 1440 und 390. #492 bleibt offen, bis ein Mensch die Startseite,
+die Fallstudie und das Formular mit einem Screenreader gehört hat.
+
+- **axe, WCAG 2.2 AA:** auf jeder Adresse nur `target-size`, bekannt als #257 und
+  #529. Die sechs weiteren Farbschemata bei 1440 bringen nichts dazu.
+- **Tastatur:** jede Seite erreicht jede Station in Leserichtung, keine Falle. Der
+  Sprunglink ist überall die erste, das Terminal lässt sich mit `Tab` verlassen,
+  `Esc` im mobilen Menü bringt den Fokus auf den Knopf zurück.
+
+Anhang B, Punkt für Punkt:
+
+| Punkt | Stand |
+|---|---|
+| Kontrast AA | erfüllt, axe in allen sieben Schemata |
+| Fokusrahmen überall gleich | **war falsch:** die drei Kontaktfelder zeigten keinen Fokus. Behoben |
+| Sprunglink zuerst, Leserichtung | erfüllt |
+| Terminal: `aria-label`, `aria-live` | erfüllt |
+| kein Zustand nur über Farbe | jeder trägt sein Wort; nicht neu gemessen, G6 hat es gebaut |
+| Touch-Ziele ≥ 44 px | erfüllt seit #362; mit Maus bleiben #257 und #529 |
+| Formular | erfüllt: Label, Beschreibung, `aria-invalid`, Fokus aufs erste Fehlerfeld |
+| Honeypot | erfüllt |
+| Farbschema als `radiogroup` | Rollen stimmen, Pfeiltasten tun nichts: #554 |
+| CV mobil | gibt es noch nicht, wartet auf K2 |
+| 404-Canvas | gibt es noch nicht, wartet auf H11 |
+| `<html lang>`, nichts unter 9 px | Sprache stimmt; Meta-Balken und Fußzeile stehen bei 8,5 px, so wie das Blatt sie zeichnet |
+
+### Gefunden
+- **Drei Fehler behoben, jeder mit einem Test, der vorher rot war:** kein
+  Fokusrahmen in den Kontaktfeldern (`outline: none` hob den globalen auf); die 404
+  lief bei 320 px um 13 px über, weil die Anfrage-ID nicht umbrach; Titel, Vorspann
+  und Zusammenfassung der Log-Einträge standen auf `/de` und `/fr` als Deutsch und
+  Französisch ausgezeichnet, obwohl sie englisch sind.
+- **axe hat keinen der drei gesehen.** Den Fokus fand der Tastaturgang, den Überlauf
+  die Messung bei 320, die Sprache das Lesen des Markups.
+- **Acht Seitenarten heißen alle `timseil.dev`** (WCAG 2.4.2). Im Code als
+  Entscheidung vermerkt, deshalb Frage statt Änderung: #553.
+
+## K1 geprüft · 27.12.2026 — zehn Issues zu, der Code war nirgends falsch
+
+Jedes offene Issue im Milestone gegen Code und Produktion gehalten. Geschlossen mit
+Beleg: #5 bis #13 und #292. #482 bleibt offen.
+
+- **Zwölf betreffen nur noch die Blätter:** #36 bis #39, #70, #77 bis #83, dazu #221.
+  Die Seite ist richtig, das Blatt ist alt, und `docs/design/` ist read-only.
+- **Neun brauchen eine Entscheidung,** jeweils mit Empfehlung im Issue: #248, #293,
+  #294, #295, #302, #303, #309, #428, #476.
+- In Produktion gemessen: `/api/training` meldet 8 `applied` und 6 `learning`;
+  `/work/timseil-dev` läuft bei 719 bis 800 in keiner Sprache über.
+
+### Gefunden
+- `web/styles/layout.css:259` blendet `.sys-pin` aus, eine Klasse, die nichts mehr
+  trägt. Harmlos, geht mit der nächsten Änderung an der Datei.
+
 ## Abnahme J2 · 27.12.2026 — live, `c0a0dd2`, `v0.53.0`
 
 Zeuge 456 von 456 je Pfad auf `/`, `/work` und `/api/health`, davon 5 s ohne

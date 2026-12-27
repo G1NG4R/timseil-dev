@@ -81,14 +81,14 @@ export function PostCard({
 
         <span className="post-card-id">
           <span className="post-card-titlebar">
-            <span className="post-card-title">{post.title}</span>
+            <span className="post-card-title" lang="en">{post.title}</span>
             {latest ? <span className="post-card-latest">{messages.blogIndexLatest}</span> : null}
           </span>
           {/* Drawn at both widths, and the 390 artboard is the reason it is
               here at all: it puts the dek under the title where the desktop row
               has room beside it. One element, one string, and layout.css moves
               it — a second, shorter set of words for the phone is #293. */}
-          <span className="post-card-deck">{post.deck}</span>
+          <span className="post-card-deck" lang="en">{post.deck}</span>
         </span>
 
         <span className="post-card-tags">

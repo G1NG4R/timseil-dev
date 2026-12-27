@@ -326,6 +326,23 @@ test("focus lands on the first wrong field, without sorting anything", async ({ 
   await expect(page.locator("#name")).toBeFocused();
 });
 
+test("a field reached by keyboard shows the focus ring", async ({ page }) => {
+  await page.goto("/contact");
+  await page.locator("main").getByRole("textbox").first().waitFor();
+
+  const ring = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const { outlineStyle, outlineWidth } = getComputedStyle(el);
+      return `${outlineStyle} ${outlineWidth}`;
+    });
+
+  for (const selector of ["#name", "#email", "#message"]) {
+    expect(await ring(selector), `${selector} at rest`).toMatch(/^none /);
+    await page.locator(selector).focus();
+    expect(await ring(selector), `${selector} focused`).toBe("solid 1px");
+  }
+});
+
 test("a 202 is a receipt, and the text stays in the field", WAITS_OUT_THE_FLOOR, async ({ page }) => {
   await answerWith(page, "accepted");
   await fill(page);
