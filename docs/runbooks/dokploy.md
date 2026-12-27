@@ -1149,6 +1149,23 @@ docker compose -f compose.yaml logs migrate
 
 Alles über `migrate` wurde **angelegt und nie gestartet**. Das ist richtig so.
 
+### `publish` ist rot, und der Fehler nennt Sigstore
+
+`tools/sign.sh` holt für jede Signatur ein Zertifikat bei Fulcio. Bricht die
+Verbindung ab, versucht es dasselbe bis zu dreimal mit zehn Sekunden Pause; jeder
+Fehlversuch steht als `network error on attempt … of 3` im Log. Erst danach wird
+der Job rot, mit `failed 3 times on the network`. `deploy` läuft dann nicht, und
+die Seite liefert weiter den vorigen Stand. Am Build ist nichts falsch.
+
+1. Warten, bis Sigstore wieder antwortet: <https://status.sigstore.dev>
+2. `gh run rerun <run-id> --failed`
+
+Der neue Lauf baut neu, und der Build ist nicht bitgleich. Der Digest des ersten
+Versuchs bleibt ohne Tag in der Registry liegen; 3.5 sagt, was damit passiert.
+
+Steht dort **kein** `network error`, hat Sigstore oder GHCR die Anfrage abgelehnt.
+Das wird absichtlich nicht wiederholt, und die Meldung nennt den Grund.
+
 ### Kein Zertifikat, Browser zeigt eine Warnung
 
 In dieser Reihenfolge:
@@ -1490,9 +1507,19 @@ make witness WITNESS_UNTIL="--until-restart"
 ```
 
 Eine Anfrage je Sekunde auf `/` **und** `/api/health`, von außen über den
-öffentlichen Namen. Der Lauf endet dreißig Sekunden nachdem `/api/health` von
-einem **neuen Prozess** antwortet — der Drill hat gezeigt, warum nicht früher:
-der zweite Wechsel begann 44 Sekunden nach dem ersten.
+öffentlichen Namen. Der Lauf endet sechzig Sekunden nachdem `/api/health` zum
+**letzten** Mal von einem neueren Prozess geantwortet hat. Ein Rollout startet
+zwei: erst den Zwilling, 23 bis 24 Sekunden später den, der bleibt (sechs Deploys
+am 27.12.2026). Jeder von ihnen setzt die sechzig Sekunden neu an, und die letzte
+Zeile nennt den Abstand:
+
+```
+  new processes seen: 2 — the last one, up since …,
+  was first seen 60s before the end of this run
+```
+
+Steht dort `1`, hat der Lauf den endgültigen Prozess nicht gesehen und belegt
+nichts über das Ende des Tauschs.
 
 ### Vor dem Merge starten, nicht danach
 

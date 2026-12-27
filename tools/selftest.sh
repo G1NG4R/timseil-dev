@@ -78,7 +78,8 @@ cp "$root/tools/check-repo.sh" "$root/tools/check-todo.sh" "$root/tools/check-no
    "$root/tools/rollout.sh" "$root/tools/release.sh" \
    "$root/tools/check-rollout.sh" "$root/tools/check-tokens.sh" \
    "$root/tools/check-vuln.sh" "$root/tools/check-pr-title.sh" \
-   "$root/tools/bundle-size.sh" "$tmp/tools/"
+   "$root/tools/bundle-size.sh" "$root/tools/newer-start.sh" \
+   "$root/tools/sign.sh" "$root/tools/image-digest.sh" "$tmp/tools/"
 cp "$root/.cosign-image" "$tmp/"
 cp "$root/.githooks/pre-commit" "$root/.githooks/commit-msg" "$root/.githooks/pre-push" "$tmp/.githooks/"
 cp "$root/Makefile" "$tmp/"
@@ -1369,6 +1370,44 @@ rejects "absent linter rejected under CI" env CI=1 CHECK_LINT_BIN="$tmp/fakebin/
 
 rm -rf api fakebin .golangci.yml .golangci-lint-version
 
+printf 'signing\n'
+# 2026-09-08: Fulcio reset one connection and a deploy was skipped for it (#353).
+# A fake docker, because the real one would ask the real Sigstore. It answers the
+# digest lookup, and counts and fails the cosign runs as told.
+mkdir -p fakebin dockercfg
+cat > fakebin/docker <<'FAKE'
+#!/bin/sh
+if [ "$1" = image ]; then echo 'ghcr.io/x/api@sha256:abc'; exit 0; fi
+n=$(cat "$SIGN_COUNT" 2>/dev/null || echo 0)
+n=$((n + 1)); echo "$n" > "$SIGN_COUNT"
+if [ "$n" -gt "$SIGN_OK" ] && [ "$n" -le $((SIGN_OK + SIGN_FAILS)) ]; then echo "$SIGN_ERROR"; exit 1; fi
+FAKE
+chmod +x fakebin/docker
+echo '{}' > sbom.json
+SIGN_RESET='Error: Post "https://fulcio.sigstore.dev/api/v2/signingCert": read tcp 172.17.0.2:34314->34.36.164.164:443: read: connection reset by peer'
+sign() { # sign <calls that pass first> <calls that then fail> <error>
+  rm -f sign.count
+  env PATH="$tmp/fakebin:$PATH" DOCKER_CONFIG="$tmp/dockercfg" SIGN_RETRY_SEC=0 \
+      SIGN_COUNT="$tmp/sign.count" SIGN_OK="$1" SIGN_FAILS="$2" SIGN_ERROR="$3" \
+      tools/sign.sh ghcr.io/x/api:sha-1234abc sbom.json
+}
+runs() { [ "$(cat sign.count)" = "$1" ]; }
+
+accepts "an image is signed and attested once each" sign 0 0 ''
+accepts "and that took two runs of cosign" runs 2
+accepts "two resets while attesting do not cost the deploy" sign 1 2 "$SIGN_RESET"
+accepts "and the signature before them was not made again" runs 4
+says_retry=$(sign 1 2 "$SIGN_RESET" 2>&1) || true
+case $says_retry in
+  *'attempt 2 of 3'*) ok "a retry is visible in the log" ;;
+  *) no "a retry is visible in the log" ;;
+esac
+refuses "a network that stays down fails loudly" "failed 3 times on the network" sign 0 9 "$SIGN_RESET"
+accepts "after three attempts and no more" runs 3
+refuses "a refusal is not retried" "signing failed" sign 0 9 'Error: UNAUTHORIZED: authentication required'
+accepts "and cosign ran once for it" runs 1
+rm -rf fakebin dockercfg sbom.json sign.count
+
 printf 'vulnerabilities\n'
 # Five cases, and the fourth is the whole reason this block exists.
 #
@@ -1943,8 +1982,23 @@ accepts "verify accepts a build that is up" \
 accepts "verify will not accept the process that was already answering" \
   sh -c "VERIFY_BASE_URL=$NOOP VERIFY_PREVIOUS_START=2026-08-22T10:00:00Z timeout 6 tools/verify-deploy.sh 1234abc > noop.out 2>&1; [ \$? -ne 0 ] && ! grep -q 'status ok . sha' noop.out"
 accepts "and it says which process it is waiting past" \
-  grep -q 'did not start at 2026-08-22T10:00:00Z' noop.out
+  grep -q 'started after 2026-08-22T10:00:00Z' noop.out
 rm -f noop.out
+
+# 0e0fdf3, #467: the baseline was read off the new process, the old one was still
+# answering, and "different from the baseline" called it the rollback.
+refuses "verify will not accept a process older than the baseline" \
+  "still a process from before the deploy, up since 2026-08-22T10:00:00Z" \
+  env VERIFY_BASE_URL="$NOOP" VERIFY_PREVIOUS_START=2026-08-22T10:43:00.5Z VERIFY_BUDGET_SEC=1 \
+      tools/verify-deploy.sh 1234abc
+accepts "a fraction is later than the whole second it follows" \
+  tools/newer-start.sh 2026-08-22T10:00:00.5Z 2026-08-22T10:00:00Z
+rejects "and the whole second is not later than its fraction" \
+  tools/newer-start.sh 2026-08-22T10:00:00Z 2026-08-22T10:00:00.5Z
+rejects "a process is not newer than itself" \
+  tools/newer-start.sh 2026-08-22T10:00:00Z 2026-08-22T10:00:00Z
+rejects "an unreadable start is never newer" \
+  tools/newer-start.sh '?' 2026-08-22T10:00:00Z
 
 accepts "verify accepts once the process is a new one" \
   env VERIFY_BASE_URL="$NOOP" VERIFY_PREVIOUS_START=2026-08-22T09:00:00Z \
@@ -1953,7 +2007,7 @@ accepts "verify accepts once the process is a new one" \
 # And it says which of the two it is doing, because a condition that silently
 # was not made is the failure this whole phase is about.
 accepts "verify names the process it will not accept" \
-  sh -c "VERIFY_BASE_URL=$NOOP VERIFY_PREVIOUS_START=2026-08-22T09:00:00Z tools/verify-deploy.sh 1234abc | grep -q 'did not start at'"
+  sh -c "VERIFY_BASE_URL=$NOOP VERIFY_PREVIOUS_START=2026-08-22T09:00:00Z tools/verify-deploy.sh 1234abc | grep -q 'started after'"
 accepts "verify warns when it cannot tell a no-op apart" \
   sh -c "VERIFY_BASE_URL=$NOOP tools/verify-deploy.sh 1234abc | grep -q 'no previous startedAt'"
 
@@ -2015,7 +2069,23 @@ accepts "the same window is refused without a sha at all" \
 ( sleep 3; printf '{"status":"ok","sha":"1234abc","startedAt":"2026-08-22T11:00:00Z"}\n' > noop/api/health ) &
 accepts "the witness accepts a window in which the process restarted" \
   env WITNESS_BASE_URL="$NOOP" WITNESS_TAIL_SEC=1 WITNESS_MAX_SEC=20 tools/witness.sh --until-restart
-printf '{"status":"ok","sha":"1234abc","startedAt":"2026-08-22T10:00:00Z"}\n' > noop/api/health
+
+# THE TWIN IS NOT THE END OF THE SWAP — #453. The twin answers first and the
+# process that stays comes up inside its tail; a tail counted from the twin
+# closes right after it. Two new processes, and the margin is from the second.
+health() { printf '{"status":"ok","sha":"1234abc","startedAt":"%s"}\n' "$1" > noop/health.new; mv noop/health.new noop/api/health; }
+health 2026-08-22T10:00:00Z
+( sleep 2; health 2026-08-22T11:00:00Z; sleep 2; health 2026-08-22T11:00:24.5Z ) &
+accepts "the witness runs its tail from the last new process, not the twin" \
+  sh -c "WITNESS_BASE_URL=$NOOP WITNESS_TAIL_SEC=4 WITNESS_MAX_SEC=30 tools/witness.sh --until-restart > w.out 2>&1 && grep -q 'new processes seen: 2 .* up since 2026-08-22T11:00:24.5Z' w.out && grep -qE 'first seen [4-9]s before the end' w.out"
+
+# And the old process answering between two samples of the twin is not a third.
+health 2026-08-22T10:00:00Z
+( sleep 2; health 2026-08-22T09:00:00Z ) &
+accepts "an older process is not a new one to the witness" \
+  sh -c "! WITNESS_BASE_URL=$NOOP WITNESS_TAIL_SEC=1 WITNESS_MAX_SEC=5 tools/witness.sh --until-restart > w.out 2>&1; grep -q 'no new process' w.out"
+wait $! 2>/dev/null || true
+health 2026-08-22T10:00:00Z
 rm -f w.out
 
 kill "$NOOP_PID" 2>/dev/null

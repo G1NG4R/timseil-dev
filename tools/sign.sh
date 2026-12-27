@@ -100,6 +100,46 @@ cosign() {
     "$cosign_image" "$@"
 }
 
+# A SECOND AND A THIRD ATTEMPT, FOR THE NETWORK ONLY. On 2026-09-08 Fulcio reset
+# one connection between the signature and the attestation, and a base image bump
+# did not deploy (#353). Anything else — a refused identity, a missing login —
+# is the same answer three times and fails on the first.
+#
+# RETRY_SEC is overridable so that selftest.sh does not have to wait for it.
+ATTEMPTS=3
+RETRY_SEC=${SIGN_RETRY_SEC:-10}
+
+network_error() { # network_error <cosign output>
+  printf '%s\n' "$1" | grep -qiE \
+    'connection (reset|refused|timed out)|broken pipe|network is unreachable|no route to host|no such host|temporary failure in name resolution|server misbehaving|i/o timeout|TLS handshake timeout|context deadline exceeded|Client\.Timeout|unexpected EOF|: EOF$'
+}
+
+cosign_or_die() { # cosign_or_die <what failed> <subject> <cosign arguments...>
+  what=$1
+  on=$2
+  shift 2
+
+  try=1
+  while ! out=$(cosign "$@" 2>&1); do
+    if ! network_error "$out"; then
+      printf '  ✗ %s failed: %s\n' "$what" "$on"
+      printf '%s\n' "$out" | sed 's/^/    /'
+      exit 1
+    fi
+
+    printf '  ! %s: network error on attempt %s of %s\n' "$what" "$try" "$ATTEMPTS"
+    printf '%s\n' "$out" | sed 's/^/    /'
+    if [ "$try" -ge "$ATTEMPTS" ]; then
+      printf '  ✗ %s failed %s times on the network: %s\n' "$what" "$ATTEMPTS" "$on"
+      printf '    nothing is wrong with the build. docs/runbooks/dokploy.md, part 5\n'
+      exit 1
+    fi
+
+    try=$(( try + 1 ))
+    sleep "$RETRY_SEC"
+  done
+}
+
 while [ "$#" -ge 2 ]; do
   image=$1
   sbom=$2
@@ -111,20 +151,13 @@ while [ "$#" -ge 2 ]; do
   repo=${image%:*}
   subject="$repo@$digest"
 
-  if ! out=$(cosign sign --yes "$subject" 2>&1); then
-    printf '  ✗ signing failed: %s\n' "$subject"
-    printf '%s\n' "$out" | sed 's/^/    /'
-    exit 1
-  fi
+  cosign_or_die "signing" "$subject" sign --yes "$subject"
   printf '  ✓ signed    %s\n' "$subject"
 
   # --type cyclonedx, matching what tools/sbom.sh writes. The predicate type is
   # what a verifier asks for by name, so a mismatch here is a document nobody
   # can find rather than one that is missing.
-  if ! out=$(cosign attest --yes --type cyclonedx --predicate "$sbom" "$subject" 2>&1); then
-    printf '  ✗ attesting the SBOM failed: %s\n' "$subject"
-    printf '%s\n' "$out" | sed 's/^/    /'
-    exit 1
-  fi
+  cosign_or_die "attesting the SBOM" "$subject" \
+    attest --yes --type cyclonedx --predicate "$sbom" "$subject"
   printf '  ✓ attested  %s  (cyclonedx, %s)\n' "$subject" "$sbom"
 done
