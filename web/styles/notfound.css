@@ -248,8 +248,10 @@
 
 /* THE ADDRESS IS A STRANGER'S BYTES, so it may not decide the width of the
    panel. `anywhere` rather than `break-word`: a scanner's path has no spaces to
-   break at, and the panel is 420px on the widest artboard this page draws. */
-.nf-fact-path {
+   break at, and the panel is 420px on the widest artboard this page draws. The
+   request id is 32 characters without one either, and it pushed the page 13px
+   sideways at 320. */
+.nf-fact dd {
   overflow-wrap: anywhere;
 }
 

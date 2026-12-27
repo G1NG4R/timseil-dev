@@ -129,6 +129,17 @@ test("the router trace names the address that was asked for", async ({ page }) =
   await expect(page.locator(".nf-fact-path")).toHaveText(NOT_FOUND);
 });
 
+test("the page reflows at 320 without scrolling sideways @one-width-per-layout", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(NOT_FOUND);
+  await settled(page, NOT_FOUND_REGIONS);
+
+  const over = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(over).toBe(0);
+});
+
 // THE ONE A STRANGER CONTROLS. The address is the only thing on this site that
 // a visitor writes and the page prints, so it is the site's one reflected-input
 // surface outside the terminal. lib/notfound/trace.ts holds the same case as a
