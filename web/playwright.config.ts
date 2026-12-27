@@ -30,6 +30,8 @@ import { WIDTHS, heightFor } from "./e2e/widths";
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const BASE_URL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${String(PORT)}`;
 
+const ONE_WIDTH_PER_LAYOUT = new Set<number>([1440, 390]);
+
 export default defineConfig({
   testDir: "./e2e",
   // The sheets and the app are both local; a slow assertion here is a broken
@@ -57,6 +59,7 @@ export default defineConfig({
       // by a width project they would each do their work seven times over and
       // ignore the width they were given.
       testIgnore: /\.(coarse|sheet|sweep)\.spec\.ts$/,
+      ...(ONE_WIDTH_PER_LAYOUT.has(width) ? {} : { grepInvert: /@one-width-per-layout/ }),
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width, height: heightFor(width) },
