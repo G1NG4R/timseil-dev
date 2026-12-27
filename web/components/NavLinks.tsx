@@ -5,6 +5,7 @@
 "use client";
 
 import Link from "next/link";
+import type { SyntheticEvent } from "react";
 
 import { useChromePath } from "@/components/ChromePath";
 import { type NavId, activeNav, navEntries } from "@/lib/chrome";
@@ -111,26 +112,19 @@ export function NavLinks({
       {navEntries(hasLog).map((entry) => {
         const on = entry.id === active;
         const label = labels[entry.id];
+        const start = on
+          ? undefined
+          : (event: SyntheticEvent<HTMLElement>) => {
+              scramble(event.currentTarget, label);
+            };
         return (
           <Link
             key={entry.id}
             href={localeHref(locale, entry.href)}
             className="nav-link"
             aria-current={on ? "page" : undefined}
-            onMouseEnter={
-              on
-                ? undefined
-                : (event) => {
-                    scramble(event.currentTarget, label);
-                  }
-            }
-            onFocus={
-              on
-                ? undefined
-                : (event) => {
-                    scramble(event.currentTarget, label);
-                  }
-            }
+            onMouseEnter={start}
+            onFocus={start}
           >
             {label}
           </Link>

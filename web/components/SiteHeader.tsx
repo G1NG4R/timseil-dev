@@ -82,22 +82,41 @@ export function SiteHeader({ dictionary }: { dictionary: RouteDictionary }) {
             closeAria: messages.menuCloseAria,
             close: messages.menuClose,
             langLabel: messages.langLabel,
-            channel: messages.channel,
-            respond: messages.respond,
           }}
-          status={
-            // The resting state, not a loading state — the same `— NO DATA` the
-            // footer's meta bar falls back to, from the same component.
-            <Suspense fallback={<NoData />}>
-              <MenuStatus messages={messages} />
-            </Suspense>
-          }
-        />
+        >
+          <MenuFoot messages={messages} />
+        </MobileMenu>
       </div>
       {/* Desktop only; layout.css drops it at 900, where a 5px ruler under a
           52px header is a tenth of the header. */}
       <div className="ruler" aria-hidden="true" />
     </header>
+  );
+}
+
+/** The half of the mobile menu that is the same open or closed. */
+function MenuFoot({ messages }: { messages: Messages }) {
+  return (
+    <>
+      <p className="menu-section">
+        <span>{messages.channel}</span>
+        <span className="bar" aria-hidden="true" />
+      </p>
+      <a className="menu-mail" href="mailto:contact@timseil.dev">
+        contact@timseil.dev
+      </a>
+      <p className="menu-note">{messages.respond}</p>
+
+      <p className="menu-strip">
+        {/* The resting state, not a loading state — the same `— NO DATA` the
+            footer's meta bar falls back to, from the same component. */}
+        <Suspense fallback={<NoData />}>
+          <MenuStatus messages={messages} />
+        </Suspense>
+        <span className="head-spacer" />
+        <Clock />
+      </p>
+    </>
   );
 }
 

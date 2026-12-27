@@ -24,7 +24,7 @@
 
 import { stripControl } from "../scrub.ts";
 
-import { NO_DATA } from "./words.ts";
+import { NO_DATA } from "./no-data.ts";
 
 /** `14:02` out of an ISO timestamp, or nothing.
  *

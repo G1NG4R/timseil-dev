@@ -12,6 +12,24 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## #301 · 27.12.2026 — `/` liegt wieder unter beiden Budgets
+
+Eigener Code 14.610 B von 15.903, Summe 149.724 B von 150.000 (vorher 21.399 und
+156.715). Was gegangen ist, steht im Nachtrag zu ADR 0050.
+
+### Gefunden
+
+- **Ein Skript-Text als Konstante reist mit.** `THEME_SNIPPET` und `BOOT_SNIPPET`
+  stehen im `<head>` und lagen zusätzlich im Bundle, weil ein Client-Modul etwas
+  anderes aus derselben Datei brauchte.
+- **`error.tsx` und `global-error.tsx` liegen auf jeder Seite,** auch wenn nie
+  etwas scheitert. Was beide importieren, wird zweimal ausgeliefert.
+
+### Offen
+
+- **276 B Luft in der Summe.** 135.114 B davon gehören dem Rahmen, und ein
+  Next-Update kann sie allein aufbrauchen. J2 muss mit dem Rest auskommen.
+
 ## #301 · 26.12.2026 — `make bundle-size` misst wieder, und beide Budgets sind gerissen
 
 Eigener Code 21.399 B von 15.903, Summe 156.715 B von 150.000, Rahmen 135.316 B.
@@ -27,8 +45,8 @@ Ein gemischter Chunk zählt jetzt als unserer (ADR 0050, Nachtrag).
 
 ### Offen
 
-- Den eigenen Anteil unter das Budget bringen, vor J2. Erster Kandidat ist das
-  doppelte `next/link`. Ob das reicht, ist nicht gemessen.
+- Den eigenen Anteil unter das Budget bringen, vor J2. Erledigt am 27.12.2026,
+  siehe oben.
 
 ## Abnahme J1 · 26.12.2026 — live, `c3a80b6`, `v0.52.0`
 
