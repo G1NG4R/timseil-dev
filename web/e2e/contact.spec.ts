@@ -595,6 +595,34 @@ test("the fields are locked and not greyed out while sending", WAITS_OUT_THE_FLO
   await expect(page.locator(".cf-receipt")).toBeVisible();
 });
 
+// #429. Until React answers the submit, the browser would: a GET with every
+// field in the address, and nothing sent.
+test("a send before the page is ready goes nowhere, and what was typed survives", WAITS_OUT_THE_FLOOR, async ({ page }) => {
+  const gate: { open?: () => void } = {};
+  const held = new Promise<void>((resolve) => {
+    gate.open = resolve;
+  });
+  await page.route("**/_next/static/chunks/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  const { bodies } = await answerWith(page, "accepted");
+  await page.goto(CONTACT, { waitUntil: "commit" });
+  const address = page.url();
+
+  await fill(page);
+  await expect(page.locator('.cf-form button[type="submit"]')).toBeDisabled();
+  await page.press("#email", "Enter");
+  expect(page.url()).toBe(address);
+
+  gate.open?.();
+  await send(page);
+  await expect(page.locator(".cf-receipt")).toBeVisible();
+  expect(page.url()).toBe(address);
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).toMatchObject(GOOD);
+});
+
 /* ── Without JavaScript ────────────────────────────────────────────────── */
 
 test.describe("with JavaScript turned off", () => {
@@ -609,6 +637,7 @@ test.describe("with JavaScript turned off", () => {
     await expect(page.locator("h1")).toHaveText("Open a channel.");
     await expect(page.locator(".contact-lede a.contact-address")).toBeVisible();
     await expect(page.locator(".contact-notice")).toBeVisible();
+    await expect(page.locator('.cf-form button[type="submit"]')).toBeDisabled();
     // The trace says it is waiting rather than drawing a request with a zeroed
     // clock — there is no send moment on a page nothing is running on.
     await expect(page.locator(".tx-body")).toContainText("waiting for input");
