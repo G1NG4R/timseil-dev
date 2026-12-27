@@ -2038,6 +2038,25 @@ if [ "$(id -u)" -ne 0 ]; then
   rm -rf bs
 fi
 
+# AND IT GAVE NO NUMBER AT ALL ONCE A CHUNK WAS MIXED — #301. From H3 to J1 it
+# refused, and `/` went 6.7 KB over its budget without a word. The stub stands
+# in for the build; the chunk is larger than our whole budget, so only counting
+# it as ours can end on this message.
+mkdir -p bs/web/node_modules bs/bin
+cat > bs/bin/npm <<'STUB'
+#!/bin/sh
+mkdir -p ".next/server/app/[lang]" .next/static/chunks
+head -c 20000 /dev/urandom > .next/static/chunks/mixed.js
+echo '<script src="/_next/static/chunks/mixed.js"></script>' > .next/server/app/en.html
+echo '{"polyfillFiles":[],"rootMainFiles":[]}' > .next/build-manifest.json
+echo 'x["/[lang]/page"] = {"clientModules":{"[project]/components/A.tsx":{"chunks":["/_next/static/chunks/mixed.js"]},"[project]/node_modules/next/link.js":{"chunks":["/_next/static/chunks/mixed.js"]}}};' \
+  > ".next/server/app/[lang]/page_client-reference-manifest.js"
+STUB
+chmod +x bs/bin/npm
+refuses "bundle-size counts a mixed chunk as our code" "✗ our code" \
+  env PATH="$PWD/bs/bin:$PATH" tools/bundle-size.sh bs
+rm -rf bs
+
 # THE REFUSALS, and this is the incident that bought them. On 2026-08-30 at 21:28
 # the deploy of 28a2c63 was rolled back and the log said "the site is down". The
 # site was serving that very build, and at 21:37 it answered 200 everywhere. What

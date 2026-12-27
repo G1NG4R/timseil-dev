@@ -12,6 +12,24 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## #301 · 26.12.2026 — `make bundle-size` misst wieder, und beide Budgets sind gerissen
+
+Eigener Code 21.399 B von 15.903, Summe 156.715 B von 150.000, Rahmen 135.316 B.
+Ein gemischter Chunk zählt jetzt als unserer (ADR 0050, Nachtrag).
+
+### Gefunden
+
+- **`next/link` liegt auf `/` in zwei Chunks,** einmal beim Chrome und einmal bei
+  `global-error.tsx`, das es über `RenderFailed` mitzieht. Gemessen mit Source Maps.
+- **Das Client-Manifest sagt nicht, wo ein Modul liegt,** sondern welche Chunks es
+  zum Laden braucht. Das Werkzeug hatte das verwechselt und einen Chunk als
+  gemischt abgewiesen, in dem kein Byte `next/link` steht.
+
+### Offen
+
+- Den eigenen Anteil unter das Budget bringen, vor J2. Erster Kandidat ist das
+  doppelte `next/link`. Ob das reicht, ist nicht gemessen.
+
 ## Abnahme J1 · 26.12.2026 — live, `c3a80b6`, `v0.52.0`
 
 Zeuge 1168 von 1168 je Pfad auf `/`, `/work` und `/api/health`, davon 17 s ohne
@@ -32,6 +50,8 @@ und es gibt keine Eingabe.
   Zahlen am 01.09.2026 als Emulation des Rigs verworfen. Das war falsch: Es ist
   die Reihe der Theme-Schalter, die mit Finger je 44 px breit sind. Nicht von J1.
   Issue #542, behoben mit einem Test, der mit Finger misst.
+  Live nachgemessen auf `6969fbc`, `v0.52.1`: kein Überlauf bei 360 und 390, auf
+  denselben sechs Seiten. Zeuge 1004 von 1004 je Pfad.
 - **CLS 0,0011 während der Tipp-Sitzung, 0 beim bloßen Laden.** Vermutung, nicht
   gemessen: `matrix` schiebt die Eingabezeile länger als eine halbe Sekunde nach
   dem Tastendruck weiter, und dann zählt der Browser es nicht mehr als Folge der
