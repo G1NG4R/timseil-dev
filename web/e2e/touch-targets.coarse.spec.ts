@@ -269,6 +269,16 @@ test.describe("targets a finger has to hit", () => {
     expect(tooSmall(targets), report(targets)).toEqual([]);
   });
 
+  // #362. The homepage draws no system row in this rig, so the arrow stood at
+  // 8 x 18 in production while the homepage block above was green.
+  test("a system row's arrow is at least 44 x 44", async ({ page }) => {
+    await page.goto("/dev/components");
+    const targets = await measure(page, ".sys-row:has(.sys-exit a) .sys-exit");
+
+    expect(targets.length, "no system row with an arrow was measured").toBe(1);
+    expect(tooSmall(targets), report(targets)).toEqual([]);
+  });
+
   // H10b, AND IT IS HERE TO TURN A DECISION INTO A MEASUREMENT. The 404 draws a
   // ghost control — REPLAY GLITCH, `12px 4px` around 11px of mono, which is 35
   // tall before layout.css's coarse rule touches it. Artboard `1b` does not draw

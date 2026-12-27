@@ -676,7 +676,11 @@
 /* 14px in the sheet. The mono scale is 9 · 10 · 11 · 12 · 13 and there is no
    fourteen, so it rounds down — `mono-scale`, the class H3 opened for the hero
    subline at exactly this size. */
+/* `inline-flex` for the reason at `.sec-action a` in ui.css: the coarse rule's
+   44px does nothing to an inline box, and this one measured 8 x 18 (#362). */
 .sys-exit a {
+  display: inline-flex;
+  align-items: center;
   font: 400 var(--t-mono-13)/1 var(--mono);
   color: var(--ink-2);
   text-decoration: none;
