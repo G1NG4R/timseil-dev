@@ -12,6 +12,18 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## CI · 27.12.2026 — `e2e` auf vier Läufern, 6:05 statt 17:09 Minuten
+
+Gemessen an je einem PR-Lauf: #545 mit einem Läufer 17:09, #546 mit vieren 6:05
+vom Start der Teile bis zum Sammeljob. Die Teile brauchten 5:54, 5:35, 4:17 und
+5:15. 3.231 statt 3.316 Tests: 17 Kontakt-Tests, die je die Drei-Sekunden-Sperre
+abwarten, laufen bei 1440 und 390 statt bei sieben Breiten.
+
+### Idee
+
+- **`e2e` bei reinen Doku-PRs überspringen.** Nur mit einer Regel, durch die nie
+  eine echte Änderung ungetestet rutscht. Bewusst nicht mit #546 gebaut.
+
 ## #301 · 26.12.2026 — `make bundle-size` misst wieder, und beide Budgets sind gerissen
 
 Eigener Code 21.399 B von 15.903, Summe 156.715 B von 150.000, Rahmen 135.316 B.
