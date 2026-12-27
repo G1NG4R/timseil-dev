@@ -22,13 +22,14 @@ yet.
 ![systems](https://img.shields.io/endpoint?url=https://timseil.dev/api/badge/systems)
 -->
 
-> **Status:** in build — stage F of 13, phase F1 done. The site is deployed and
-> answering at [timseil.dev](https://timseil.dev); `/api/health` is the shortest
-> way to check that for yourself, and it names the commit it was built from.
-> The pipeline that gets code there is complete as of this phase: every gate in
-> `make check` runs on every pull request, alongside static analysis, dependency
-> and secret scanning, and a merge to `main` builds, scans, publishes, signs and
-> deploys without anybody pressing anything. See
+> **Status:** in build. The site is deployed and answering at
+> [timseil.dev](https://timseil.dev); `/api/health` is the shortest way to check
+> that for yourself, and it names the commit it was built from. The
+> [open milestones](https://github.com/G1NG4R/timseil-dev/milestones) are the
+> phases still ahead. The pipeline that gets code there is complete: every gate
+> in `make check` runs on every pull request, alongside static analysis,
+> dependency and secret scanning, and a merge to `main` builds, scans, publishes,
+> signs and deploys without anybody pressing anything. See
 > [the build plan](docs/build-plan.md) (German).
 
 ## The one rule
@@ -495,13 +496,15 @@ every log entry, each in all three languages. Two kinds of URL in it carry a
 a log entry, from the `published` date in its frontmatter — or `updated`, on the
 day one is ever revised.
 
-`/feed.xml` is a valid channel and still carries no items. The renderer for an
-item has existed and been tested since the feed was built; what it was waiting
-for was pages to point at, and those exist now. Filling it is the next phase's
-work, together with the four other places on this site that name an entry
-without linking to it.
+`/feed.xml` carries one item per log entry, with its summary as the description.
 
 ## Decisions
+
+**A selection, not the index.** These are the decisions a reader would otherwise
+have to ask about: what the site is built from, what it refuses to claim, and how
+it is shipped. Every other one is in [`docs/adr/`](docs/adr/), numbered without
+gaps, so one that is missing from this table was left out on purpose. They are
+written in German.
 
 | ADR | Decision |
 |---|---|
@@ -513,27 +516,21 @@ without linking to it.
 | [0006](docs/adr/0006-no-cdn.md) | No CDN, no third party in the request path |
 | [0007](docs/adr/0007-prometheus-instead-of-log-parsing.md) | Prometheus measures, Postgres serves |
 | [0008](docs/adr/0008-single-host-at-launch.md) | One host at launch, outage log kept outside |
-| [0009](docs/adr/0009-contract-problem-details-caching-public-bundle.md) | Problem Details everywhere, internal paths filtered from the published contract |
-| [0010](docs/adr/0010-enum-values-as-text-and-check.md) | State values as `text` + `CHECK`, not Postgres enums |
-| [0011](docs/adr/0011-postgres-roles-bootstrap-and-privileges.md) | Roles from initdb, privileges from the migration |
-| [0012](docs/adr/0012-stack-manifest-resolved-at-gen-time.md) | The stack manifest is resolved at `make gen` and embedded |
+| [0011](docs/adr/0011-postgres-roles-bootstrap-and-privileges.md) | Database roles from initdb, privileges from the migration: the API cannot run DDL |
 | [0013](docs/adr/0013-seed-is-content-not-measurement.md) | The seed carries content, never measurements |
-| [0014](docs/adr/0014-server-lifecycle-pool-and-shutdown.md) | Lifecycle: configuration, pool size, the timeout cascade, graceful shutdown |
-| [0015](docs/adr/0015-middleware-chain-proxy-trust-cors-rate-limit.md) | The middleware chain, the trust boundary at the proxy, a hand-written rate limit |
-| [0016](docs/adr/0016-sqlc-and-mounting-only-built-operations.md) | sqlc for data access, and the router mounts only what exists |
-| [0017](docs/adr/0017-systems-endpoints-window-grid-gaps-and-error-mapping.md) | The systems endpoints: window, grid gaps and error mapping |
-| [0018](docs/adr/0018-training-endpoint-query-split-and-header-count.md) | The training endpoint: query split and counting the header from what is served |
-| [0019](docs/adr/0019-ops-rollup-in-sql-schwelle-und-die-aggregationsschleife.md) | The ops roll-up in SQL, the outage threshold and the loop that drives it |
-| [0020](docs/adr/0020-contributions-cache-in-postgres-breaker-und-der-siebte-problem-typ.md) | The contribution calendar: cached in Postgres, a breaker in front of GitHub, a seventh problem type |
-| [0021](docs/adr/0021-contact-endpoint-inline-send-dispatcher-and-the-fifth-answer.md) | The contact form: one send attempt in the request, a dispatcher behind it, and a fifth answer that is a 202 |
-| [0022](docs/adr/0022-badges-and-the-response-the-contract-was-missing.md) | The three badges: a missing measurement is `— NO DATA`, an unreachable database is a 500, and the contract now says so |
-| [0023](docs/adr/0023-internal-endpoints-two-tokens-and-a-comparison-that-does-not-branch.md) | The internal endpoints: two tokens, a comparison that does not branch on length, and every database CHECK taken in advance |
-| [0024](docs/adr/0024-router-parity-instead-of-the-generated-router.md) | The generated router is not mounted after all; a parity check proves the hand-written one is complete in both directions |
-| [0025](docs/adr/0025-the-shape-of-a-handler-package.md) | The shape every handler package took during stage C, and why two thirds of it outlived the reason it was given |
-| [0026](docs/adr/0026-produktions-images-digest-pins-kein-modul-cache-und-ein-healthcheck-im-binary.md) | The production images: base images pinned by digest, no module-cache layer, and a healthcheck the binary answers itself |
-| [0027](docs/adr/0027-compose-topologie-ein-binary-fuenf-dienste-und-die-grenzen-in-zahlen.md) | The compose topology: one binary carrying three programs, five services rather than four, and every resource limit with the arithmetic behind it |
-| [0028](docs/adr/0028-dokploy-anbindung-zwei-netze-zwei-router-und-die-platte.md) | Traefik is Dokploy's: two networks, two routers with explicit priorities, and a disk that needs a weekly prune more than it needs logs rotated |
-| [0029](docs/adr/0029-mail-und-dns-ueber-ovh-die-zone-der-selektor-und-das-relay.md) | Mail and DNS over OVH: a zone that mostly already stood, a DKIM key delegated by CNAME rather than published as TXT, and a relay whose name survives because it is a proxy |
+| [0021](docs/adr/0021-contact-endpoint-inline-send-dispatcher-and-the-fifth-answer.md) | The contact form sends once inside the request and retries behind it |
+| [0026](docs/adr/0026-produktions-images-digest-pins-kein-modul-cache-und-ein-healthcheck-im-binary.md) | Production images pinned by digest, and a healthcheck the binary answers itself |
+| [0031](docs/adr/0031-scanner-was-make-check-traegt-und-was-die-pipeline-traegt.md) | What gives the same answer twice runs in `make check`; what depends on the day runs only in the pipeline |
+| [0033](docs/adr/0033-der-deploy-durch-den-tunnel-und-die-sechzig-sekunden.md) | Deploys go through an SSH tunnel, and one that does not answer in sixty seconds rolls itself back |
+| [0035](docs/adr/0035-der-ueberlappende-start-zwillinge-und-das-command-feld.md) | Two shadow services hold the routes while a deploy swaps the containers |
+| [0036](docs/adr/0036-releases-als-tag-ohne-release-pr.md) | A release is a tag: no release pull request, no `CHANGELOG.md` |
+| [0037](docs/adr/0037-korrelation-und-pii-im-handler-statt-an-den-call-sites.md) | Request ids and the redaction of personal data live in the log handler, not at the call sites |
+| [0038](docs/adr/0038-das-externe-ausfallprotokoll-datei-branch-und-wer-welche-zeile-schreiben-darf.md) | An outage is recorded outside the host that had it |
+| [0046](docs/adr/0046-die-sprachroute-englisch-ohne-praefix-und-die-sprache-die-die-url-traegt.md) | The URL decides the language, never the browser's settings |
+| [0050](docs/adr/0050-der-rahmen-den-wir-nicht-schreiben-und-die-zahl-die-wir-verantworten.md) | The script budget counts our own code and the total; the framework is watched |
+| [0079](docs/adr/0079-die-rolle-die-der-beleg-traegt-und-der-mitautor-den-das-verbot-nie-erreicht-hat.md) | The site claims the role its systems prove, and names the tool that helped build it |
+| [0083](docs/adr/0083-eine-sprache-ist-vollstaendig-wenn-jede-wortquelle-sie-traegt-und-die-url-merkt-sich-die-wahl-schon.md) | A language counts as translated only when every source of words carries it |
+| [0086](docs/adr/0086-the-terminal-answers-with-lines-the-server-finished.md) | The terminal prints lines the server finished; typing sends no request |
 
 Every ADR names what the decision **costs**. One without a price tag is an
 advertisement.
