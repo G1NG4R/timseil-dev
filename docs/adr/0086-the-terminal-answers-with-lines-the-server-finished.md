@@ -67,3 +67,26 @@ nichts.
 
 - `web/lib/terminal/`, `web/components/home/TerminalSession.tsx`
 - `web/lib/terminal/terminal.test.ts`, `web/e2e/terminal.spec.ts`
+
+## Nachtrag 27.12.2026 — J2: die Bedienung hängt am Zeiger, nicht an der Breite
+
+Eine Eingabe gibt es jetzt bei jeder Breite, sobald der Zeiger fein ist und
+JavaScript läuft. Die Grenze bei 720px ist weg: Ein schmales Desktop-Fenster ist
+kein Telefon. Mit grobem Zeiger oder ohne JavaScript steht im Rahmen `READ-ONLY`
+und die Befehlsliste, dieselbe, die `help` ausgibt.
+
+**Die Eingabe steht außerhalb der Tab-Reihenfolge, ein Link führt hin.** Der Plan
+will das Terminal zuletzt, im Dokument steht es oben. Ein positiver `tabindex`
+hätte die ganze Seite umsortiert. Deshalb ist der letzte Halt in `<main>` ein
+Link `TO THE TERMINAL`, der erst bei Fokus sichtbar wird. Die Fußzeile kommt
+danach.
+
+**`Tab` ergänzt, hält aber niemanden fest.** Ist das Wort mehrdeutig, erscheint
+die Auswahl einmal, das zweite `Tab` verlässt die Eingabe. `matrix` wird nie
+vorgeschlagen.
+
+**Angesagt wird aus einer eigenen Region, nicht aus dem Puffer.** Bis zwölf Zeilen
+werden ganz vorgelesen, darüber eine Zusammenfassung. Der Plan sagt „~10“; `help`
+hat elf und ist die eine Ausgabe, die jemand vollständig hören muss.
+
+`cv` sagt weiter `[SOON]`, bis K2 die PDF liefert.

@@ -83,6 +83,12 @@ function log(read: PostRead | null): readonly Line[] {
     : [{ text: `  ${entryNumber(newest)}  ${newest.title}`, tone: "steel" }];
 }
 
+/** Also what the frame shows where nothing can be typed. */
+export const HELP_LINES: readonly Line[] = [
+  ...columns(HELP.map(([name, what]) => [name, what, "steel"])),
+  { text: "warn: one command remains undocumented", tone: "amber" },
+];
+
 export function terminalCommands(reads: TerminalReads, locale: Locale): readonly Command[] {
   const { messages } = resolveMessages(DEFAULT_LOCALE);
 
@@ -93,10 +99,7 @@ export function terminalCommands(reads: TerminalReads, locale: Locale): readonly
   const print = (name: string, lines: readonly Line[]): Command => ({ name, effect: "print", lines });
 
   return [
-    print("help", [
-      ...columns(HELP.map(([name, what]) => [name, what, "steel"])),
-      { text: "warn: one command remains undocumented", tone: "amber" },
-    ]),
+    print("help", HELP_LINES),
     print("whoami", [
       { text: `${AUTHOR.name} — ${AUTHOR.jobTitle} · Luxembourg`, tone: "ink" },
       { text: messages.homeTagline, tone: "steel" },

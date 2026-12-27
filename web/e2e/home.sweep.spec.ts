@@ -18,7 +18,6 @@ import { HAS_LOG, HOME, HOME_SWITCHES } from "./widths";
 /** What the homepage's switches move. */
 const PROBES: readonly Probe[] = [
   { key: "hero", kind: "tracks", selector: ".hero" },
-  { key: "term", kind: "computed", selector: ".term-body", prop: "display" },
   { key: "h1", kind: "computed", selector: "main h1", prop: "font-size" },
   { key: "head", kind: "computed", selector: ".head", prop: "height" },
   { key: "nav", kind: "computed", selector: ".nav-desktop", prop: "display" },
@@ -59,9 +58,8 @@ const SWITCH_MOVES: Record<number, string[]> = {
   1080: ["hero"],
   // The header switches to the menu button, and its height with it. ADR 0044.
   900: ["button", "head", "nav"],
-  // The display step falls to 34, and the terminal frame drops its body — which
-  // IS the mobile artboard's strip, drawn from one component instead of two.
-  720: ["h1", "term"],
+  // The display step falls to 34. The terminal hangs on the pointer since J2.
+  720: ["h1"],
   // The log row stops being a grid and becomes a stack. ONE COMPONENT, and the
   // sheet's rule for the switch says that is allowed — "EIN SCHALTER FÜR ALLE
   // ZWEISPALTER … Kein Bauteil bekommt seinen eigenen Wert." What arrives at 560

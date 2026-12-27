@@ -63,6 +63,7 @@ import { caseStudyFor, caseStudyPath } from "@/content/case-studies/index";
 import { asLocale, localeHref } from "@/lib/i18n/routes";
 import { WAITING } from "@/lib/state/read";
 import { stateLabel } from "@/lib/state/words";
+import { TERMINAL_INPUT_ID } from "@/lib/terminal/input";
 
 // The canonical, the four `hreflang` links, the feed and the social card — one
 // call, out of the table in lib/seo/pages.ts.
@@ -231,6 +232,12 @@ export default async function Home() {
         text={messages.homeBio}
         about={{ href: localeHref(locale, "/about"), label: messages.navAbout }}
       />
+
+      {/* The terminal's place in the Tab order, which is the last one: its input
+          carries `tabindex="-1"` up there. ADR 0086, addendum. */}
+      <a className="term-jump" href={`#${TERMINAL_INPUT_ID}`}>
+        {messages.homeToTerminal}
+      </a>
     </>
   );
 }

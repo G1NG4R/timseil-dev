@@ -1344,6 +1344,9 @@ Beleg; was begründet, warum es das System gibt, braucht einen Autor.
 *Fertig wenn:* Track-Zustand ändern → `stack`-Ausgabe ändert sich mit (als Test). **Und:** `<img src=x onerror=alert(1)>` als Befehl erzeugt eine Textzeile, kein Popup.
 
 **J2 · Bedienung, A11y & CV-Weg** — History (↑/↓), Tab-Completion, `Ctrl+L`. `aria-label` an der Eingabe, `aria-live="polite"` an der Ausgabe, Terminal **zuletzt** in der Tab-Reihenfolge. **Lange Ausgaben nicht komplett vorlesen lassen** — bei mehr als ~10 Zeilen eine Zusammenfassung in die Live-Region, den Rest als normalen Text darunter. Mobil read-only mit sichtbarer Befehlsliste. `cv` lädt die PDF direkt — keine CV-Seite, kein Knopf, kein Nav-Eintrag, keine Route; mobil verlinkt die Fußzeile `CV → cv.pdf` als echtes `<a href download>` mit ≥ 44 px Trefferfläche.
+
+**Geändert am 27.12.2026 (ADR 0086, Nachtrag):** Ob es eine Eingabe gibt, entscheidet der Zeiger, nicht die Breite. Vorgelesen werden bis zu zwölf Zeilen, weil `help` elf hat. `cv` und der Link in der Fußzeile folgen mit K2.
+
 *Fertig wenn:* Vollständig per Tastatur bedienbar, Screenreader liest die Ausgaben.
 
 ---

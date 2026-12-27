@@ -151,6 +151,7 @@
 }
 
 .term-body {
+  position: relative;
   padding: var(--s-16);
   background-image: repeating-linear-gradient(
     0deg, var(--scanline) 0 1px, transparent 1px 3px
@@ -225,6 +226,25 @@
   animation: ts-blink var(--d-caret) step-end infinite;
 }
 .term-input:focus + .term-caret { display: none; }
+
+.term-said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Where it stands and not at the top like `.skip`: it is the last stop, so the
+   reader is already here. */
+.term-jump {
+  position: absolute;
+  margin-block-start: var(--s-12);
+  font: 500 var(--t-mono-11)/1 var(--mono);
+  letter-spacing: var(--ls-label);
+}
+.term-jump:not(:focus-visible) { clip-path: inset(50%); }
 
 /* ── Section shells ────────────────────────────────────────────────────────
    Four markers, four empty states. The sheet puts 104px between sections and

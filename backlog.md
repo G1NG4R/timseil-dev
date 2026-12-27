@@ -12,6 +12,20 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## J2 · 27.12.2026 — das Terminal geht ohne Maus, `cv` fehlt noch
+
+Verlauf, `Tab`, `Ctrl+L`, Ansagen für Screenreader und eine lesbare Befehlsliste,
+wo niemand tippen kann (ADR 0086, Nachtrag). Eigener Code auf `/` 14.670 B von
+15.903, Summe 149.784 B von 150.000.
+
+### Offen — #481 bleibt dafür offen
+
+- **`cv` und der Link in der mobilen Fußzeile** warten auf die PDF aus K2.
+- **Kein echter Screenreader hat mitgelesen.** Geprüft ist, was in der
+  Live-Region steht und dass eine wiederholte Antwort neu angesagt wird, nicht
+  was NVDA oder VoiceOver daraus machen.
+- **216 B Luft in der Summe.** Der nächste Baustein auf `/` braucht vorher Platz.
+
 ## #429 · 27.12.2026 — der flackernde Kontakt-Test hatte recht
 
 Kein Lastproblem, ein Fehler der Seite. Der Test tippte und sendete, bevor React

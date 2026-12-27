@@ -3,6 +3,7 @@
 
 export const PROMPT = "tim@vps:~$";
 export const INPUT_MAX = 200;
+export const TERMINAL_INPUT_ID = "terminal-input";
 
 export function clip(raw: string): string {
   return raw.slice(0, INPUT_MAX);
