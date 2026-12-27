@@ -299,6 +299,9 @@ services:
     build:
       context: ./web
       dockerfile: Dockerfile.dev
+    # `make dev` passes the caller's id. The default is node, for a bare
+    # `docker compose up`.
+    user: ${DEV_UID:-1000}:${DEV_GID:-1000}
     environment:
       API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8080}
       # The api's variable, not a second one. See compose.yaml for why.
@@ -314,9 +317,9 @@ services:
       # the mount hides the node_modules the image installed and next dev dies
       # on the first import.
       - /app/node_modules
-      # Same reason as api-tmp: root-owned .next in your working tree is a
-      # directory you cannot delete without docker's help.
-      - web-next:/app/.next
+      # Not under its old name `web-next`: a volume keeps the owner it was
+      # created with, and the ones from before #323 belong to root.
+      - web-next-node:/app/.next
     depends_on:
       # Healthy, not merely started. The header of this file says every stage
       # waits for the one below it; until the api had a healthcheck, this one
@@ -329,4 +332,4 @@ volumes:
   api-tmp:
   go-mod-cache:
   go-build-cache:
-  web-next:
+  web-next-node:
