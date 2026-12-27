@@ -15,7 +15,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-import { THEME_IDS, THEME_KEY, THEME_SNIPPET, isThemeId, storedTheme } from "./theme.ts";
+import { THEME_SNIPPET } from "./theme-snippet.ts";
+import { THEME_IDS, THEME_KEY, isThemeId, storedTheme } from "./theme.ts";
 
 interface Element {
   dataset: { theme?: string };

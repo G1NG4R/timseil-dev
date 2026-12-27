@@ -30,7 +30,16 @@
 // without re-fetching, which on this page would re-render the same failure and
 // call it a recovery.
 
-import { RenderFailed } from "@/components/errors/RenderFailed";
+import { Suspense, lazy } from "react";
+
+// Lazy because Next puts this file and app/global-error.tsx on every page, and
+// a static import in both ships the same body twice. The price is one request
+// when something fails. If that one fails too, the error climbs to
+// global-error, which carries the body statically (ADR 0050, addendum of
+// 27.12.2026).
+const RenderFailed = lazy(async () => ({
+  default: (await import("@/components/errors/RenderFailed")).RenderFailed,
+}));
 
 export default function RenderError({
   error,
@@ -39,5 +48,9 @@ export default function RenderError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  return <RenderFailed error={error} retry={retry} scope="segment" />;
+  return (
+    <Suspense fallback={null}>
+      <RenderFailed error={error} retry={retry} scope="segment" />
+    </Suspense>
+  );
 }

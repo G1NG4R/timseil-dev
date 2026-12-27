@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-import { BOOT_ABORTS, BOOT_KEY, BOOT_SNIPPET, BOOT_STAGES, DECODE_PASSES, decodeFrame, decodeLines } from "./boot.ts";
+import { BOOT_ABORTS, BOOT_KEY, BOOT_SNIPPET, BOOT_STAGES } from "./boot.ts";
+import { DECODE_PASSES, decodeFrame, decodeLines } from "./decode.ts";
 
 const TOKENS = readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8");
 

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { ErrorPanel } from "@/components/state/ErrorPanel";
@@ -107,9 +106,9 @@ export function RenderFailed({
         </button>
 
         {/* An anchor wearing the button's clothes, because it navigates. */}
-        <Link className="btn" data-variant="secondary" href={localeHref(locale, "/")}>
+        <a className="btn" data-variant="secondary" href={localeHref(locale, "/")}>
           {words.home}
-        </Link>
+        </a>
       </div>
     </section>
   );

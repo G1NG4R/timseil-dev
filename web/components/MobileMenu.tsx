@@ -9,7 +9,6 @@ import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
 
 import { useChromePath } from "@/components/ChromePath";
-import { Clock } from "@/components/Clock";
 import { type NavId, activeNav, languageHref, navEntries } from "@/lib/chrome";
 import {
   LOCALES,
@@ -28,8 +27,6 @@ export interface MenuStrings {
   readonly closeAria: string;
   readonly close: string;
   readonly langLabel: string;
-  readonly channel: string;
-  readonly respond: string;
 }
 
 /**
@@ -59,18 +56,20 @@ export interface MenuStrings {
  * closes the dialog natively, behind React's back — is caught as a keydown,
  * which bubbles.
  *
- * `status` arrives already rendered. This is a client component, so it cannot
- * await the api itself; SiteHeader streams the word in and hands it over as a
- * node. Passing the value instead of the markup would drag the whole header out
- * of the prerendered shell, which is the one thing G4 was building toward.
+ * THE FOOT ARRIVES ALREADY RENDERED, as `children`: address, status and clock.
+ * None of it needs to know whether the menu is open, so it stays on the server
+ * and costs no JavaScript (ADR 0050, addendum of 27.12.2026). The status inside
+ * it could not come any other way: this is a client component and cannot await
+ * the api, and passing the value instead of the markup would drag the whole
+ * header out of the prerendered shell.
  */
 export function MobileMenu({
-  status,
+  children,
   labels,
   hasLog,
   strings,
 }: {
-  status: ReactNode;
+  children: ReactNode;
   labels: Record<NavId, string>;
   /** Whether the log entry is drawn. The same boolean NavLinks gets, so the
    *  header and the menu cannot disagree about it. */
@@ -200,26 +199,7 @@ export function MobileMenu({
             ))}
           </nav>
 
-          <p className="menu-section">
-            <span>{strings.channel}</span>
-            <span className="bar" aria-hidden="true" />
-          </p>
-          <a className="menu-mail" href="mailto:contact@timseil.dev">
-            contact@timseil.dev
-          </a>
-          <p className="menu-note">{strings.respond}</p>
-
-          <p className="menu-strip">
-            {/* The same state the footer's meta bar shows, from the same cached
-                answer and now from the same component — SiteHeader hands this
-                a finished <StatusDot/> or <NoData/>. The dot and its word used
-                to be two things here (a neutral grey span plus a string), which
-                is exactly how two places that show one fact start drawing it
-                two ways. */}
-            {status}
-            <span className="head-spacer" />
-            <Clock />
-          </p>
+          {children}
         </div>
       </dialog>
     </>

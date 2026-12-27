@@ -5,7 +5,6 @@
 
 import {
   type CSSProperties,
-  type KeyboardEvent,
   type ReactNode,
   type SubmitEvent,
   useEffect,
@@ -14,29 +13,18 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { parseMs } from "@/lib/scramble";
-import { RAIN_ROWS, rainRow } from "@/lib/terminal/matrix";
-import {
-  type Command,
-  EMPTY_BUFFER,
-  INPUT_MAX,
-  type Line,
-  PROMPT,
-  append,
-  clear,
-  clip,
-  echo,
-  register,
-  resolve,
-} from "@/lib/terminal/session";
+import type { Engine } from "@/lib/terminal/engine";
+import { INPUT_MAX, PROMPT, clip } from "@/lib/terminal/input";
+import type { BufferLine, Command } from "@/lib/terminal/session";
 
 const nothingToSubscribe = () => () => undefined;
 
-/** The token's step between two rows, or `null` when nothing should move. */
-function rainStep(): number | null {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
-  return parseMs(getComputedStyle(document.documentElement).getPropertyValue("--d-row"));
-}
+const NOT_LOADED: BufferLine = {
+  id: -1,
+  row: 0,
+  text: "the terminal did not load — reload the page",
+  tone: "alert",
+};
 
 export function TerminalSession({
   commands,
@@ -51,79 +39,41 @@ export function TerminalSession({
     () => true,
     () => false,
   );
-  const [buffer, setBuffer] = useState(EMPTY_BUFFER);
+  const [lines, setLines] = useState<readonly BufferLine[]>([]);
   const [value, setValue] = useState("");
   const body = useRef<HTMLDivElement>(null);
-  const rain = useRef<number | null>(null);
+  const loading = useRef<Promise<void> | null>(null);
+  const engine = useRef<Engine | null>(null);
 
   // The terminal scrolls itself and never the page, which `scrollIntoView` would.
   useEffect(() => {
-    if (body.current !== null && buffer.next > 0) body.current.scrollTop = body.current.scrollHeight;
-  }, [buffer]);
+    if (body.current !== null && lines.length > 0) body.current.scrollTop = body.current.scrollHeight;
+  }, [lines]);
 
-  useEffect(
-    () => () => {
-      if (rain.current !== null) window.clearInterval(rain.current);
-    },
-    [],
-  );
+  useEffect(() => () => void engine.current?.stop(), []);
 
-  const print = (lines: readonly Line[]) => {
-    setBuffer((current) => append(current, lines));
-  };
-
-  const stopRain = (): boolean => {
-    if (rain.current === null) return false;
-    window.clearInterval(rain.current);
-    rain.current = null;
-    return true;
-  };
-
-  const startRain = (ending: readonly Line[]) => {
-    const seed = Math.floor(performance.now());
-    const step = rainStep();
-    if (step === null) {
-      print([...Array.from({ length: RAIN_ROWS }, (_, row) => rainRow(seed, row)), ...ending]);
-      return;
-    }
-
-    let row = 0;
-    rain.current = window.setInterval(() => {
-      if (row < RAIN_ROWS) {
-        print([rainRow(seed, row)]);
-        row += 1;
-        return;
-      }
-      stopRain();
-      print(ending);
-    }, step);
-  };
+  const load = () =>
+    (loading.current ??= import("@/lib/terminal/engine").then(
+      ({ createEngine }) => {
+        engine.current = createEngine(setLines);
+      },
+      () => {
+        loading.current = null;
+        setLines([NOT_LOADED]);
+      },
+    ));
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    stopRain();
     setValue("");
-
-    const command = resolve(register(commands), value);
-    if (command?.effect === "clear") {
-      setBuffer((current) => clear(current, command.lines));
-      return;
-    }
-
-    print([echo(value), ...(command?.effect === "print" ? command.lines : [])]);
-    if (command?.effect === "matrix") startRain(command.lines);
-  };
-
-  const interrupt = (event: KeyboardEvent<HTMLInputElement>) => {
-    const asked = event.key === "Escape" || (event.ctrlKey && event.key.toLowerCase() === "c");
-    if (asked && stopRain()) print([{ text: "^C", tone: "dim" }]);
+    void load().then(() => engine.current?.submit(commands, value));
   };
 
   return (
     <div className="term-body" ref={body}>
       {children}
 
-      {buffer.lines.map((line) => (
+      {lines.map((line) => (
         <div
           key={line.id}
           className="term-out"
@@ -157,7 +107,12 @@ export function TerminalSession({
                 onChange={(event) => {
                   setValue(clip(event.target.value));
                 }}
-                onKeyDown={interrupt}
+                onFocus={() => void load()}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" || (event.ctrlKey && event.key.toLowerCase() === "c")) {
+                    engine.current?.interrupt();
+                  }
+                }}
               />
               {value === "" ? <span className="term-caret" aria-hidden="true" /> : null}
             </span>
