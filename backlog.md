@@ -12,6 +12,45 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## Nachtlauf · 27.12.2026 — Werkzeuge, und drei Reparaturen live nachgemessen
+
+**Live nachgemessen**
+
+- **#362**, `5360a44`, v0.53.1: Der Pfeil der Systemzeile misst mit Finger 44×44
+  bei 390 und 1024, mit Maus weiter 7,8×14. Kein Überlauf. Zeuge 409 von 409 je Pfad.
+- **#555**, `6e9b140`, v0.53.2: Das erste Feld auf `/contact` trägt beim Fokus per
+  Tastatur eine Kontur von 1 px, die 404 läuft bei 320 nicht über, `/de` zeichnet
+  drei englische Textstellen mit `lang="en"` aus. Zeuge 444 von 444 je Pfad.
+
+**Gefunden**
+
+- **#323 war kein Rechteproblem des Volumes, sondern ein verlorener Mount.**
+  `rm -rf .next` in `make bundle-size` entfernt den Einhängepunkt. Das Volume löst
+  sich, und der noch laufende Dev-Server schreibt als root in den Checkout. Eine
+  feste `USER node` reicht nicht: Der Runner hat uid 1001, dort hing die Seite an
+  `EACCES`. Deshalb reicht `make dev` die uid des Aufrufers durch. Das alte Volume
+  `timseil-dev_web-next` ist damit unbenutzt.
+- **Der Zwilling kommt 23 bis 24 s vor dem endgültigen Prozess** — sechs Deploys
+  dieser Nacht, Gate-Protokoll gegen den Ausgangswert des jeweils nächsten Laufs.
+  Der Zeuge maß 30 s ab dem Zwilling und schloss damit rund 6 s nach dem Start des
+  endgültigen Prozesses, vor den +11 bis +13 s von #304. Jetzt 60 s ab dem letzten
+  (#453).
+- **Beide Skripte lasen „anders" als „neuer".** Beim Verify hat das einen Rollback
+  bestätigt, der noch nicht stattgefunden hatte (#467). Der Vergleich liegt jetzt
+  einmal in `tools/newer-start.sh`. Er ist kein einfacher Textvergleich: Go lässt
+  auf der vollen Sekunde den Bruchteil weg, und `…28Z` sortiert hinter `…28.5Z`.
+- **Zwei Selbsttests zugleich bedienen sich gegenseitig**, weil beide 8731 benutzen.
+  Wer alt gegen neu messen will, gibt der Kopie eigene Ports.
+
+**Offen**
+
+- #468 bleibt: Das Verify-Budget von 60 s ist nicht hergeleitet. Seit #467 kann
+  auch der Rollback daran scheitern, wo er vorher zu Unrecht grün war.
+- `sign.sh` wiederholt nur Verbindungsfehler. Ein 5xx von Sigstore scheitert beim
+  ersten Mal — bisher nicht vorgekommen, also keine Regel dafür.
+
+---
+
 ## M2 vorgearbeitet · 27.12.2026 — Tastatur und axe, der Screenreader fehlt noch
 
 Produktions-Build mit echten Daten, zehn Adressen auf Englisch, Deutsch und

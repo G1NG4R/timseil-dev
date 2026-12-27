@@ -79,17 +79,15 @@
 # /api/health is load-balanced across TWO processes and .startedAt alternates
 # between two values rather than changing once.
 #
-# WHAT THE INSTRUMENT DOES WITH THAT, and it is right: --until-restart takes the
-# first answer as its baseline and treats any change as "a new process is
-# answering". With twins that fires as soon as the twin joins the pool, which is
-# a true statement — a new process IS answering — and the tail then covers the
-# rest of the rollout. Both production runs on 2026-08-22 behaved accordingly:
-# the 19:19 deploy that missed its acceptance was reported as a deploy and was
-# red for the right reason, and the 20:11 one measured 333 requests, 333×200
-# across a real swap.
+# WHAT THE INSTRUMENT DOES WITH THAT: --until-restart takes the first answer as
+# its baseline and counts every LATER .startedAt as a new process. The twin is
+# the first of them and the process that stays is the second, so the tail starts
+# again at each one. Until #453 it ran from the twin alone, and on 2026-10-16 the
+# window closed 3.4 s after the final process came up — before the seconds in
+# which #304 was seen, and green all the same.
 #
 # WHAT IT DOES NOT PROVE, and this is the sentence the old paragraph implied and
-# should not have: a change in .startedAt proves that a process appeared which
+# should not have: a later .startedAt proves that a process appeared which
 # was not there before. It does not prove the old one is gone. That claim
 # belongs to rollout.sh step 4, which removes the twins by service name, and to
 # verify-deploy.sh, which runs after they are gone and therefore still reads one
@@ -114,14 +112,17 @@ INTERVAL_SEC=1
 # its own: a hung connection must not silently eat the run.
 TIMEOUT_SEC=4
 
-# How long to keep watching after the site reports the sha that was deployed.
-# The drill's second swap began 44 s after the first one finished, so stopping
-# at the first sight of the new build would have missed the rollback entirely.
+# How long to keep watching after the LAST new process was first seen. Two
+# measurements set it. The final api process comes up 23 to 24 s after the twin
+# (six deploys on 2026-12-27), so the tail has to outlast that gap to see it at
+# all; and #304 shows itself 11 to 13 s after the final one, once the web
+# container has followed the api. The drill's second swap began 44 s after the
+# first one finished, and that is inside it too.
 #
 # The override is the seam tools/selftest.sh needs, the same way CHECK_VERSION_DIR
 # is one for version.sh: a suite that waited half a minute per case to prove an
 # exit code would be a suite nobody runs.
-TAIL_SEC=${WITNESS_TAIL_SEC:-30}
+TAIL_SEC=${WITNESS_TAIL_SEC:-60}
 
 # A guard rail on the instrument, not a measurement of the system. It exists so
 # that an unattended witness cannot run until somebody notices; nothing is
@@ -151,6 +152,8 @@ TAIL_SEC=${WITNESS_TAIL_SEC:-30}
 # It is a guard rail on the instrument either way: nothing is concluded from it,
 # and the run still ends on --until-sha, as it always did.
 MAX_SEC=${WITNESS_MAX_SEC:-1800}
+
+here=$(cd "$(dirname "$0")" && pwd)
 
 usage() {
   printf 'usage: witness.sh --seconds N [--path P]… [base-url]\n' >&2
@@ -291,10 +294,10 @@ printf '  one request a second, per path:%s\n' "$(printf ' %s' $paths)"
 if [ -n "$seconds" ]; then
   printf '  for %ss\n' "$seconds"
 elif [ -n "$until_sha" ]; then
-  printf '  until /api/health answers sha %s from a NEW process, then %ss more (giving up after %ss)\n' \
+  printf '  until /api/health answers sha %s from a NEW process, then %ss past the last one (giving up after %ss)\n' \
     "$until_sha" "$TAIL_SEC" "$MAX_SEC"
 else
-  printf '  until /api/health answers from a NEW process, then %ss more (giving up after %ss)\n' \
+  printf '  until /api/health answers from a NEW process, then %ss past the last one (giving up after %ss)\n' \
     "$TAIL_SEC" "$MAX_SEC"
 fi
 
@@ -303,12 +306,13 @@ tick=0
 seen_at=''
 gave_up=''
 # The instant this run first got an answer out of /api/health, and the build it
-# named. Both are read once and then held: what ends the wait is a CHANGE in the
-# first of them, which is the same comparison verify-deploy.sh makes and needs no
-# second clock to reason about.
+# named. Both are read once and then held: what ends the wait is a LATER value of
+# the first of them, which is the same comparison verify-deploy.sh makes and needs
+# no second clock to reason about.
 first_start=''
 first_sha=''
-restarted=''
+newest_start=''
+restarted=0
 
 while :; do
   tick=$(( tick + 1 ))
@@ -321,7 +325,7 @@ while :; do
       # and a 502 must be reported as a 502 rather than as exit code 22.
       body=$(curl -sS --max-time "$TIMEOUT_SEC" -o - -w '\n%{http_code}' "$base$p" 2>/dev/null) || body=''
       code=$(printf '%s' "$body" | tail -1)
-      if [ "$code" = '200' ] && [ -z "$seen_at" ]; then
+      if [ "$code" = '200' ]; then
         doc=$(printf '%s' "$body" | sed '$d')
         running=$(printf '%s' "$doc" | jq -r '.sha // empty' 2>/dev/null || true)
         began=$(printf '%s' "$doc" | jq -r '.startedAt // empty' 2>/dev/null || true)
@@ -331,15 +335,16 @@ while :; do
           # whatever is running now was running before this witness existed.
           first_start=$began
           first_sha=$running
-        elif [ -n "$began" ] && [ "$began" != "$first_start" ]; then
-          restarted=1
-        fi
+          newest_start=$began
+        elif "$here/newer-start.sh" "$began" "$newest_start"; then
+          newest_start=$began
+          restarted=$(( restarted + 1 ))
 
-        # A deploy is a new process. The sha alone cannot say that — it is equal
-        # to itself on a redeploy of the same tag, and it is already correct for
-        # a witness that arrived after the swap.
-        if [ -n "$restarted" ]; then
-          if [ -z "$until_sha" ] || [ "$running" = "$until_sha" ]; then
+          # A deploy is a new process. The sha alone cannot say that — it is equal
+          # to itself on a redeploy of the same tag, and it is already correct for
+          # a witness that arrived after the swap. Once the build was seen, a
+          # later process restarts the tail whatever it runs: that is a rollback.
+          if [ -z "$until_sha" ] || [ "$running" = "$until_sha" ] || [ -n "$seen_at" ]; then
             seen_at=$(date +%s)
           fi
         fi
@@ -443,6 +448,13 @@ while IFS='	' read -r verdict path line; do
   fi
 done < "$summary"
 
+# The margin, printed rather than left to be worked out from two logs. A rollout
+# starts two api processes; a run that saw one has not shown it outlasted the swap.
+if [ -n "$seen_at" ]; then
+  printf '\n  new processes seen: %s — the last one, up since %s,\n' "$restarted" "$newest_start"
+  printf '  was first seen %ss before the end of this run\n' "$(( now - seen_at ))"
+fi
+
 # A run that sampled nothing is not a clean run. Without this the script would
 # report success for a witness that never asked anything — the same comfortable
 # lie deploy-gate.sh refuses to tell about a rollback, one instrument along.
@@ -462,11 +474,11 @@ fi
 # pipeline, or start earlier next time. A single sentence covering all three
 # would send a reader to the wrong one twice out of three times.
 if [ -n "$gave_up" ]; then
-  if [ -n "$until_sha" ] && [ "$first_sha" = "$until_sha" ] && [ -z "$restarted" ]; then
+  if [ -n "$until_sha" ] && [ "$first_sha" = "$until_sha" ] && [ "$restarted" -eq 0 ]; then
     printf '  ✗ sha %s was already answering when this run began, and nothing restarted\n' "$until_sha"
     printf '    this window is after the deploy, not around it — the site was up %ss ago\n' "$MAX_SEC"
     printf '    start the witness BEFORE the merge, with --until-restart\n'
-  elif [ -n "$until_sha" ] && [ -z "$restarted" ] && [ -n "$first_start" ]; then
+  elif [ -n "$until_sha" ] && [ "$restarted" -eq 0 ] && [ -n "$first_start" ]; then
     printf '  ✗ %ss elapsed and sha %s never answered — this window is not the deploy\n' \
       "$MAX_SEC" "$until_sha"
   else

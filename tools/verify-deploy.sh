@@ -24,7 +24,7 @@
 #   1. /api/health answers 200            — the api is up at all
 #   2. .status is "ok"                    — it is up and not degraded
 #   3. .sha equals the sha we deployed    — it is the BUILD we ordered
-#   4. .startedAt is not the one from before — it is a NEW process
+#   4. .startedAt is later than before    — it is a NEW process
 #   5. / answers 200                      — the web container came up too
 #
 # The third is the one a plain uptime check does not make. `docker compose up`
@@ -50,6 +50,8 @@
 # The repair compares ONE FIELD FROM ONE SOURCE WITH ITSELF: `.startedAt` read
 # before the deploy against `.startedAt` read now. No second clock, so no skew
 # to reason about — which a `date` on the runner would have brought with it.
+# LATER, not merely different: tools/newer-start.sh says what "different" let
+# through on a rollback (#467).
 # The caller supplies the earlier value in VERIFY_PREVIOUS_START;
 # `verify-deploy.sh --started` is how it gets one, so the base URL and the shape
 # of the health document stay defined in this file and nowhere else.
@@ -126,6 +128,7 @@ if [ "${1:-}" = "--started" ]; then
   exit 0
 fi
 
+here=$(cd "$(dirname "$0")" && pwd)
 sha=${1:?usage: verify-deploy.sh <sha7> [base-url]}
 base=${2:-${VERIFY_BASE_URL:-https://timseil.dev}}
 previous_start=${VERIFY_PREVIOUS_START:-}
@@ -158,7 +161,7 @@ esac
 printf 'verify %s\n' "$base"
 printf '  waiting up to %ss for sha %s\n' "$BUDGET_SEC" "$sha"
 if [ -n "$previous_start" ]; then
-  printf '  and for a process that did not start at %s\n' "$previous_start"
+  printf '  and for a process that started after %s\n' "$previous_start"
 else
   printf '  ! no previous startedAt was given — a redeploy of the tag that is already\n'
   printf '    running would pass here on its first sample, before anything restarted\n'
@@ -186,10 +189,10 @@ while :; do
 
     began=$(printf '%s' "$json" | jq -r '.startedAt // "?"' 2>/dev/null || printf '?')
 
-    if [ -n "$previous_start" ] && [ "$began" = "$previous_start" ]; then
-      # Right build, right status, and still the process that was answering
+    if [ -n "$previous_start" ] && ! "$here/newer-start.sh" "$began" "$previous_start"; then
+      # Possibly the right build and the right status, and still a process from
       # before the deploy. Dokploy has accepted the job and not yet acted on it.
-      last="still the process that started at $began"
+      last="still a process from before the deploy, up since $began"
     elif [ "$status" = "ok" ] && [ "$running" = "$sha" ]; then
       # Only now the web container, and only once. Asking for it on every
       # sample would triple the requests to learn nothing: the api is the slow
@@ -250,5 +253,5 @@ fi
 printf '  ✗ %ss elapsed and the deploy did not come up\n' "$BUDGET_SEC"
 printf '    last seen: %s\n' "$last"
 printf '    expected:  status ok, sha %s, / 200' "$sha"
-[ -z "$previous_start" ] && printf '\n' || printf ', not started at %s\n' "$previous_start"
+[ -z "$previous_start" ] && printf '\n' || printf ', started after %s\n' "$previous_start"
 exit 1
