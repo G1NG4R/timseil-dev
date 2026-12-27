@@ -218,6 +218,8 @@ export const de: Messages = {
     "administriere. Ich baue mit Claude Code, und jede Behauptung hier hängt an " +
     "einem System, das du prüfen kannst.",
 
+  homeToTerminal: "ZUM TERMINAL",
+
   workTitle: "Ausgewählte Arbeiten",
   workDeck:
     "Jedes System hier unten läuft, lief oder ist dafür spezifiziert. Zustand " +

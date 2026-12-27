@@ -1,7 +1,8 @@
 import { TerminalSession } from "@/components/home/TerminalSession";
 import { NoData } from "@/components/state/NoData";
-import { StateWord, StatusDot } from "@/components/state/StatusDot";
-import { MARKS, SOON, type StateKey } from "@/lib/state/words";
+import { StatusDot } from "@/components/state/StatusDot";
+import { MARKS, type StateKey } from "@/lib/state/words";
+import { HELP_LINES } from "@/lib/terminal/commands";
 import type { Command } from "@/lib/terminal/session";
 
 /**
@@ -13,8 +14,8 @@ import type { Command } from "@/lib/terminal/session";
  * on this host produced. What stands here is the one thing the page measured.
  *
  * TWO WORDINGS IN ONE MARKUP, and styles/layout.css picks. Where there is an
- * input the bar says `TRY: HELP`; under a coarse pointer, below 720 and without
- * JavaScript there is none, and it says `[SOON]` / `QUEUED` until J2.
+ * input the bar says `TRY: HELP`; under a coarse pointer and without JavaScript
+ * there is none, and it says `READ-ONLY` over the list of commands.
  *
  * ENGLISH IN EVERY LANGUAGE, so the frame is a `lang="en"` island like every
  * other log on this site (ADR 0083).
@@ -37,11 +38,12 @@ export function TerminalPanel({
             delivery of this page: STATE.05 keeps those two words apart. */}
         {status === null ? <NoData /> : <StatusDot state={status} label={MARKS[status].label} />}
       </li>
-      <li className="term-row term-queued">
-        <span className="term-key">terminal</span>
-        <StateWord state="queued" label={MARKS.queued.label} />
-      </li>
       <li className="term-row term-hint">type help</li>
+      {HELP_LINES.map(({ text, tone }) => (
+        <li key={text} className="term-out term-readonly" data-line={tone}>
+          {text}
+        </li>
+      ))}
     </ul>
   );
 
@@ -55,7 +57,7 @@ export function TerminalPanel({
           <span className="term-light" />
         </span>
         <span className="term-title">tim@vps: ~ — ssh</span>
-        <span className="term-soon term-queued">{SOON}</span>
+        <span className="term-soon term-readonly">READ-ONLY</span>
         <span className="term-soon term-hint">TRY: HELP</span>
       </div>
 

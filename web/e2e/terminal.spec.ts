@@ -8,10 +8,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { TAGS, carriedRules } from "./axe";
 import { HOME_REGIONS, settled } from "./streaming";
 
-const NARROW = 720;
-
 const input = (page: Page) => page.getByLabel("terminal input — type help");
-const output = (page: Page) => page.locator(".term-out");
+const output = (page: Page) => page.locator(".term-out:not(.term-readonly)");
 
 const rain = (page: Page) => page.locator('.term-out[aria-hidden="true"]');
 const rowHeights = (page: Page) => rain(page).evaluateAll((rows) => rows.map((row) => row.clientHeight));
@@ -26,28 +24,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test.describe("below 720", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) >= NARROW, "the session has its own tests");
-
-  test("the frame is a strip and offers nothing", async ({ page }) => {
-    await expect(page.locator(".term-bar .term-queued").first()).toBeVisible();
-    await expect(page.locator(".term-bar .term-hint").first()).toBeHidden();
-    await expect(page.locator(".term-body").first()).toBeHidden();
-    await expect(input(page)).toBeHidden();
-  });
-});
-
-test.describe("from 720 on", () => {
-  test.skip(({ viewport }) => (viewport?.width ?? 0) < NARROW, "there is no input below 720");
-
+test.describe("with a mouse, at every width", () => {
   test.beforeEach(async ({ page }) => {
     await settled(page, HOME_REGIONS);
   });
 
-  test("the frame says what can be typed and no longer says later", async ({ page }) => {
+  test("the frame says what can be typed and not that it is read-only", async ({ page }) => {
     await expect(page.locator(".term-bar .term-hint").first()).toBeVisible();
     await expect(page.locator(".term-body .term-hint").first()).toBeVisible();
-    for (const later of await page.locator(".term .term-queued").all()) await expect(later).toBeHidden();
+    for (const line of await page.locator(".term .term-readonly").all()) await expect(line).toBeHidden();
   });
 
   test("a click in the empty body and real keys reach the input", async ({ page }) => {
@@ -175,6 +160,67 @@ test.describe("from 720 on", () => {
     await expect(output(page).last()).toHaveText("cv [SOON]");
   });
 
+  test("the terminal is the last Tab stop of the page's content", async ({ page }) => {
+    const order: string[] = [];
+    await page.locator("main a, main button, main input").evaluateAll((nodes) => {
+      for (const node of nodes) {
+        node.addEventListener("focus", () => {
+          node.setAttribute("data-stop", "yes");
+        });
+      }
+    });
+    const jump = page.locator(".term-jump");
+    for (let i = 0; i < 80 && !(await jump.evaluate((node) => node === document.activeElement)); i++) {
+      await page.keyboard.press("Tab");
+      order.push(await page.evaluate(() => (document.activeElement as HTMLElement).className));
+    }
+    await expect(jump).toBeFocused();
+    expect(order, "the input is a stop of its own").not.toContain("term-input");
+    expect(
+      await page.locator("main a:visible, main button:visible").evaluateAll((nodes) =>
+        nodes.filter((node) => !node.hasAttribute("data-stop")).map((node) => node.textContent),
+      ),
+      "Tab passed something by",
+    ).toEqual([]);
+
+    await page.keyboard.press("Enter");
+    await expect(input(page)).toBeFocused();
+    await expect(input(page)).toBeInViewport();
+  });
+
+  test("a session needs nothing but the keyboard", async ({ page }) => {
+    await run(page, "whoami");
+    await expect(output(page).first()).toHaveText("tim@vps:~$ whoami");
+    await page.keyboard.type("ab");
+    await page.keyboard.press("Tab");
+    await expect(input(page)).toHaveValue("about");
+    await expect(input(page)).toBeFocused();
+
+    await page.keyboard.press("ArrowUp");
+    await expect(input(page)).toHaveValue("whoami");
+    await page.keyboard.press("ArrowDown");
+    await expect(input(page)).toHaveValue("about");
+
+    await page.keyboard.press("Control+l");
+    await expect(output(page)).toHaveCount(0);
+    await expect(input(page)).toHaveValue("about");
+    await expect(input(page)).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(input(page), "Tab is trapped").not.toBeFocused();
+  });
+
+  test("an answer is announced, a repeated one again", async ({ page }) => {
+    const said = page.locator('.term [aria-live="polite"]');
+    await expect(said).toHaveText("");
+    await run(page, "about");
+    await expect(said).toHaveText("→ /about — operator file");
+    const first = await said.locator("span").evaluateHandle((node) => node);
+    await run(page, "about");
+    await expect.poll(() => first.evaluate((node) => node.isConnected)).toBe(false);
+    await expect(said).toHaveText("→ /about — operator file");
+  });
+
   test("the used terminal has no accessibility violation", async ({ page }) => {
     await run(page, "help");
     await run(page, "nope");
@@ -186,7 +232,6 @@ test.describe("from 720 on", () => {
 
 test.describe("with reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
-  test.skip(({ viewport }) => (viewport?.width ?? 0) < NARROW, "there is no input below 720");
 
   test("the rain is a still picture", async ({ page }) => {
     await page.clock.install();
@@ -200,9 +245,11 @@ test.describe("with reduced motion", () => {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the frame promises no input", async ({ page }) => {
+  test("the frame promises no input and lists the commands", async ({ page }) => {
     await expect(input(page)).toHaveCount(0);
-    await expect(page.locator(".term-bar .term-queued").first()).toBeVisible();
+    await expect(page.locator(".term-bar .term-readonly").first()).toBeVisible();
+    await expect(page.locator(".term-body .term-readonly").first()).toHaveText(/help\s+this list/);
     await expect(page.locator(".term-hint").first()).toBeHidden();
+    await expect(page.locator(".term-jump")).toBeHidden();
   });
 });

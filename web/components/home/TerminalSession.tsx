@@ -13,18 +13,15 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import type { Engine } from "@/lib/terminal/engine";
-import { INPUT_MAX, PROMPT, clip } from "@/lib/terminal/input";
-import type { BufferLine, Command } from "@/lib/terminal/session";
+import type { Engine, View } from "@/lib/terminal/engine";
+import { INPUT_MAX, PROMPT, TERMINAL_INPUT_ID, clip } from "@/lib/terminal/input";
+import type { Command } from "@/lib/terminal/session";
 
 const nothingToSubscribe = () => () => undefined;
 
-const NOT_LOADED: BufferLine = {
-  id: -1,
-  row: 0,
-  text: "the terminal did not load — reload the page",
-  tone: "alert",
-};
+const EMPTY: View = { lines: [], said: "", turn: 0 };
+
+const NOT_LOADED = "the terminal did not load — reload the page";
 
 export function TerminalSession({
   commands,
@@ -39,7 +36,7 @@ export function TerminalSession({
     () => true,
     () => false,
   );
-  const [lines, setLines] = useState<readonly BufferLine[]>([]);
+  const [{ lines, said, turn }, setView] = useState(EMPTY);
   const [value, setValue] = useState("");
   const body = useRef<HTMLDivElement>(null);
   const loading = useRef<Promise<void> | null>(null);
@@ -55,11 +52,15 @@ export function TerminalSession({
   const load = () =>
     (loading.current ??= import("@/lib/terminal/engine").then(
       ({ createEngine }) => {
-        engine.current = createEngine(setLines);
+        engine.current = createEngine(setView);
       },
       () => {
         loading.current = null;
-        setLines([NOT_LOADED]);
+        setView({
+          lines: [{ id: -1, row: 0, text: NOT_LOADED, tone: "alert" }],
+          said: NOT_LOADED,
+          turn: -1,
+        });
       },
     ));
 
@@ -85,6 +86,10 @@ export function TerminalSession({
         </div>
       ))}
 
+      <div className="term-said" aria-live="polite">
+        <span key={turn}>{said}</span>
+      </div>
+
       {hydrated ? (
         <form className="terminal-input" onSubmit={submit}>
           {/* The label fills the rest of the body, so a click anywhere below the
@@ -94,7 +99,11 @@ export function TerminalSession({
               {PROMPT}
             </span>
             <span className="term-field">
+              {/* Out of the Tab order where it stands: the page is read first and
+                  the terminal comes last, through the link that ends <main>. */}
               <input
+                id={TERMINAL_INPUT_ID}
+                tabIndex={-1}
                 className="term-input"
                 aria-label="terminal input — type help"
                 value={value}
@@ -109,9 +118,8 @@ export function TerminalSession({
                 }}
                 onFocus={() => void load()}
                 onKeyDown={(event) => {
-                  if (event.key === "Escape" || (event.ctrlKey && event.key.toLowerCase() === "c")) {
-                    engine.current?.interrupt();
-                  }
+                  const next = engine.current?.key(event, commands, value) ?? null;
+                  if (next !== null) setValue(next);
                 }}
               />
               {value === "" ? <span className="term-caret" aria-hidden="true" /> : null}

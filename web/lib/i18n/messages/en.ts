@@ -403,6 +403,8 @@ export const en = {
     "Flux — and this site on a VPS I administer myself. I build with Claude " +
     "Code, and every claim here is bound to a system you can check.",
 
+  homeToTerminal: "TO THE TERMINAL",
+
   // ── H6 · /work ──────────────────────────────────────────────────────────
   //
   // WHAT IS HERE AND WHAT IS NOT, by LANG.01's rule rather than by feel. The
