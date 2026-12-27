@@ -300,7 +300,7 @@ dev: ## Start Postgres, API and web with hot reload
 		exit 1; \
 	fi; \
 	mkdir -p $(dir $(DEV_STAMP)) && printf '%s\n' "$$want" > $(DEV_STAMP)
-	$(COMPOSE_DEV) up --build
+	DEV_UID=$$(id -u) DEV_GID=$$(id -g) $(COMPOSE_DEV) up --build
 
 .PHONY: dev-down
 dev-down: ## Stop the dev stack, keep the database

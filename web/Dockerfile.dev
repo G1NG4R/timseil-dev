@@ -10,6 +10,16 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
+# Not root, the way the production image runs. The source is a bind mount, so
+# whatever this container writes there keeps its owner on the host, and as root
+# that was a .next the host could not delete (#323). compose overrides the id
+# with the caller's, because node's 1000 cannot write into a checkout that
+# belongs to 1001. Hence the open .next, whose mode a new volume copies, and a
+# HOME that exists for an id without a passwd entry.
+RUN mkdir -m 1777 .next
+ENV HOME=/tmp
+USER node
+
 EXPOSE 3000
 
 # -H 0.0.0.0 is not optional in a container: bound to localhost the dev server
