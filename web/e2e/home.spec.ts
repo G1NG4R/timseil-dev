@@ -1,5 +1,5 @@
 /**
- * The homepage, at the seven widths.
+ * The homepage, at the checked widths.
  *
  * THE SHEET STATES ONE TEST AND THIS FILE OPENS WITH IT: "die vier Marker
  * müssen auf der Seite in aufsteigender Reihenfolge stehen. Das ist der ganze
