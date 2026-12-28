@@ -171,6 +171,13 @@ die Datenbank unstartbar. `no-new-privileges` ist trotzdem gesetzt — es verbie
 das **Gewinnen** von Rechten, nicht das Abgeben. Die Capability-Liste will einen
 Test und ist damit eine L2-Aufgabe.
 
+> **Nachtrag 28.12.2026 ([#89](https://github.com/G1NG4R/timseil-dev/issues/89)):** Der Test ist gelaufen, `db` trägt jetzt
+> `cap_drop: ALL` mit `CHOWN`, `DAC_READ_SEARCH`, `FOWNER`, `SETGID` und `SETUID`.
+> Geprüft sind das leere Volume, der Neustart, das gefüllte Volume und ein Volume, das
+> ohne die Liste angelegt und hart abgebrochen wurde. Ohne `CHOWN`, `SETGID` oder
+> `SETUID` startet die Datenbank nie. Ohne `DAC_READ_SEARCH` übersteht sie den ersten
+> Start und scheitert am zweiten, ein Test nur vom leeren Volume hätte das übersehen.
+
 ### 5. Der Healthcheck steht im Image, der von `db` nicht
 
 `compose.yaml` deklariert **keinen** `healthcheck:` für `api` und `web`. Beide

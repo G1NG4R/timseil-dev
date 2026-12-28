@@ -132,10 +132,16 @@ services:
     security_opt:
       # Blocks GAINING privileges through setuid; it does not block dropping
       # them, which is what this entrypoint does when it steps down from root to
-      # postgres. No `cap_drop` here on purpose: the entrypoint needs CHOWN,
-      # SETUID, SETGID and friends to do that, and a wrong list bricks the
-      # database. That list wants a test, and the test is an L2 item.
+      # postgres.
       - no-new-privileges:true
+    # The entrypoint starts as root and hands the data directory to postgres, so
+    # unlike its neighbours this service cannot live on ALL alone. Without CHOWN,
+    # SETGID or SETUID it never starts. Without DAC_READ_SEARCH it survives the
+    # cold start and dies on the next one, against a populated volume. FOWNER is
+    # for the chmod that repairs a data directory with the wrong mode. The server
+    # process itself ends up with none of them. Issue #89.
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "DAC_READ_SEARCH", "FOWNER", "SETGID", "SETUID"]
     # Docker's default /dev/shm is 64 MB. Postgres puts parallel-worker segments
     # there, and the failure reads like a Postgres bug while being a Docker
     # default: "could not resize shared memory segment".
