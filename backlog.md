@@ -12,6 +12,17 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## M2-Reste · 28.12.2026 — eigene Seitentitel, echte Radio-Knöpfe
+
+- **#553:** Jede Seite außer der Startseite trägt ihr Menüwort vor `timseil.dev`. Ein
+  Test prüft in allen drei Sprachen, dass kein Titel doppelt vorkommt.
+- **#554:** Die Farbschemata sind native Radio-Inputs: ein Tab-Stopp, Pfeiltasten
+  wechseln. Der Test drückt die Tasten.
+- **#257:** Mitgelöst. Das Input ist 24×24, der Farbpunkt bleibt 11×11. Bei 390 null
+  abweichende Pixel gegen die Live-Seite, geprüft in vier der sieben Schemata.
+- **Offen:** #529 (Klickfläche der Sprach- und Footer-Links) steht weiter als Ausnahme in
+  `web/e2e/axe.ts`. #492 wartet auf den Test mit einem Screenreader.
+
 ## K1 umgesetzt · 28.12.2026 — neun Entscheidungen, ein echter Überlauf
 
 Alle Empfehlungen aus der Prüfung vom 27.12. sind angenommen. Die zwölf Issues, die

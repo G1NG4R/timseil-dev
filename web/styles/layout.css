@@ -666,6 +666,9 @@
    draws them at, and only the air between them grows — the smallest change
    that satisfies the rule, and the only one that is not a design correction.
 
+   SINCE #554 THE SIZE HOLDS AS WELL: chrome.css puts a 24 x 24 input around each
+   swatch, and this gap is what keeps two of them from overlapping.
+
    --s-14 rather than 13, because 13 is not a step and the difference is one
    pixel of margin over the standard.
 
@@ -686,6 +689,8 @@
      from its first commit. */
   a, button, [role="button"], .chip, .tag, .tl-item { min-height: 44px; min-width: 44px }
   .work-row .prev { display: none }          /* es gibt kein Hover */
+  .theme-row input,
+  .theme-row input::before { width: 44px; height: 44px; margin: 0 }
 }
 
 /* #542: seven 44px swatches and their label need 395px, and the column at 390

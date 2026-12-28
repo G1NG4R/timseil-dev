@@ -84,9 +84,9 @@ import "../styles/layout.css";
 
 // THE ONE PIECE OF METADATA THIS FILE HAS TO CARRY ITSELF, and axe is what
 // asked for it: `document-title`, serious — "a page with no title is a tab and
-// a history entry that nobody can tell apart". Every other page inherits a
-// title from app/[lang]/layout.tsx; this one bypasses every layout, so it
-// inherited nothing and shipped without one.
+// a history entry that nobody can tell apart". Every other page takes its
+// title from lib/seo/pages.ts, with app/[lang]/layout.tsx behind it; this one
+// bypasses both, so it shipped without one.
 //
 // NO `robots` HERE. Next injects `<meta name="robots" content="noindex">` on
 // anything answering 404, and a second copy would be this file claiming
