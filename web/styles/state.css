@@ -31,6 +31,8 @@
    state, not a bullet.                                                      */
 
 .st {
+  /* Not a token: a size belongs to the component that draws it, invariant 8
+     names colour, radius and duration, and the menu strip overrides it. */
   --st-dot: 7px;
   display: inline-flex;
   align-items: center;

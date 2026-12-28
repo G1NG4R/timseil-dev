@@ -43,7 +43,7 @@ const GOOD = {
 };
 
 /** Every send waits out the three-second dwell floor, so these run on one width
- *  either side of 720, where the trace changes form, instead of on all seven. */
+ *  either side of 720, where the trace changes form, instead of on all of them. */
 const WAITS_OUT_THE_FLOOR = { tag: "@one-width-per-layout" };
 
 /** Answers, as the handler actually sends them. Taken off the running api. */

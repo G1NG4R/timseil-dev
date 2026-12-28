@@ -258,6 +258,8 @@ vergessen ist kein Disziplinproblem, sondern ein Befund über die Regel.
 
 Über `talos-prod` dürfen **Komponentennamen** stehen: Talos, Kubernetes, Flux,
 SOPS, MetalLB, Traefik, cert-manager, CloudNativePG, Velero, kube-prometheus-stack.
+Die Aufzählung ist beispielhaft; das Register der Komponenten ist `stack.yaml`
+(Nachtrag 28.12.2026, #476).
 **Nicht** stehen dürfen, in keinem Satz und in keiner Phase der Stufe U:
 Router-Betriebssystem, VPN, Schutzwerkzeuge, Adressen, Ports und der
 VLAN-Zuschnitt. Der Ist-Stand jeder Sicherheitsfrage gehört nach
