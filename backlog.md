@@ -12,7 +12,7 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
-## Abnahme K1 und Dependabot-Welle · 28.12.2026 — sechs saubere Tausche, der siebte mit Loch
+## Abnahme K1 und Dependabot-Welle · 28.12.2026 — zehn Tausche, einer mit Loch
 
 **Live nachgemessen**
 
@@ -33,6 +33,9 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 | #559 distroless | `980ab41` | 1754 | 0 | 292 s |
 | #564 node-exporter | `4eafbb6` | 508 | 0 | 426 s |
 | #561 Traefik im Labor | `84c9935` | 505 | **3** | 431 s |
+| #563 Actions | `30de998` | 513 | 0 | 440 s |
+| #566 Web-Werkzeuge | `822cce5` | 449 | 0 | 370 s |
+| #572 Werkzeug-Pins | `875abe1` | 507 | 0 | 429 s |
 
 Pfade: `/`, `/privacy`, `/api/health`. `check-deployed` war nach jedem Tausch grün.
 
@@ -42,8 +45,8 @@ Pfade: `/`, `/privacy`, `/api/health`. `check-deployed` war nach jedem Tausch gr
   auf `/` und `/privacy`, eine Sekunde später auf `/privacy` keine Verbindung.
   `/api/health` hielt. Das sind rund 13 s nach dem `startedAt` des neuen `api`-Prozesses,
   also das Band von #304. Der PR ändert nur `compose.lab.yaml`, der Inhalt ist nicht die
-  Ursache. Danach 70 von 70 auf sieben Pfaden. Die Welle endet hier: #563 und #566
-  bleiben offen.
+  Ursache. Danach 70 von 70 auf sieben Pfaden. Die Welle stand hier still und lief
+  erst nach Tims Freigabe mit #563 weiter.
 - **Ein reiner Digest-Wechsel kann ein Versionssprung sein.** #561 zeigte nur zwei
   Prüfsummen. Aus den OCI-Labels gelesen sind es Traefik v3.7.16 und v3.8.3, und der
   Kommentar daneben sagte v3.7.15. Betroffen ist nur `compose.lab.yaml`. Mit den
@@ -57,12 +60,15 @@ Pfade: `/`, `/privacy`, `/api/health`. `check-deployed` war nach jedem Tausch gr
   (`use of closed network connection`, `980ab41`). Der Deploy wurde übersprungen, live
   blieb der Stand davor.
 - **sqlc 1.32 braucht Go 1.27.** Deshalb bleibt sqlc in #565 auf 1.31.1.
+- **Drei Werkzeuge hebt kein Bot:** cosign, syft und golangci-lint. Gemerkt hat es nur der
+  geplante `scan`, der daran rot wurde; die PR-Checks bleiben grün. #572 hebt sie auf
+  3.1.7, 1.58.0 und 2.16.0.
+- **Ein Kaltstart allein prüft keine Capability-Liste** (#89). Ohne `DAC_READ_SEARCH` oder
+  `DAC_OVERRIDE` startet Postgres auf einem leeren Volume einwandfrei und scheitert erst
+  beim Neustart. Die Matrix steht in #573.
 
 **Offen**
 
-- Drei Werkzeuge haben neuere Versionen, und kein Bot hebt sie: cosign 3.1.3 → 3.1.7,
-  syft 1.51.1 → 1.58.0, golangci-lint 2.13.2 → 2.16.0. Der geplante `scan` ist deshalb
-  rot, die PR-Checks sind es nicht.
 - Das Menü auf `/fr` ist noch englisch, also sind es dort auch die Seitentitel.
 
 ## M2-Reste · 28.12.2026 — eigene Seitentitel, echte Radio-Knöpfe
