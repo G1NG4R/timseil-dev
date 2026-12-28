@@ -19,7 +19,7 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 - **#554:** Die Farbschemata sind native Radio-Inputs: ein Tab-Stopp, Pfeiltasten
   wechseln. Der Test drückt die Tasten.
 - **#257:** Mitgelöst. Das Input ist 24×24, der Farbpunkt bleibt 11×11. Bei 390 null
-  abweichende Pixel gegen die Live-Seite, in allen vier Schemata.
+  abweichende Pixel gegen die Live-Seite, geprüft in vier der sieben Schemata.
 - **Offen:** #529 (Klickfläche der Sprach- und Footer-Links) steht weiter als Ausnahme in
   `web/e2e/axe.ts`. #492 wartet auf den Test mit einem Screenreader.
 
