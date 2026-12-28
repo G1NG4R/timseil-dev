@@ -27,15 +27,13 @@ export const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 export const CARRIED = [
   {
     rule: "target-size",
-    issue: 257,
+    issue: 529,
     until: "2027-01-31",
     why:
-      "The seven theme swatches are 44 x 44 under `pointer: coarse` and 11 x 11 " +
-      "under a fine one. WCAG 2.2 has no pointer exemption, so a mouse sees a " +
-      "violation; the fix is a design decision about a row the Chrome sheet draws " +
-      "at 11 px, not a CSS edit, and M6 is where it lands. The same carry also " +
-      "covers the chrome's 9.5 px text links — the language links on /de at every " +
-      "width, the footer's legal links at 1024 — which are issue 529, also M6.",
+      "The chrome's text links are 9.5 px high: the language links on /de at every " +
+      "width and the footer's legal links at 1024. WCAG 2.2 has no pointer " +
+      "exemption, so a mouse sees a violation, and the fix is a design decision " +
+      "about the Chrome sheet. M6 is where it lands.",
   },
 ] as const;
 

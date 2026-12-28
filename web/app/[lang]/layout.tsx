@@ -142,9 +142,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     // this. lib/site.ts explains why it is a constant and not an environment
     // variable: it is a claim about which address is the real one.
     metadataBase: new URL(SITE_URL),
-    // THE TITLE STAYS HERE AND STAYS UNTRANSLATED. It is the site's name, not
-    // a sentence about it, and app/global-not-found.tsx records that every
-    // page on this site inherits it from this one export.
+    // The fallback for a route that names no title of its own. Every page does,
+    // through `seoFor` in lib/seo/pages.ts, and only the homepage uses this name.
     title: SITE_NAME,
     description: siteDescription(asLocale(lang)),
   };
