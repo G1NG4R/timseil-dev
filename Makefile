@@ -300,7 +300,14 @@ dev: ## Start Postgres, API and web with hot reload
 		exit 1; \
 	fi; \
 	mkdir -p $(dir $(DEV_STAMP)) && printf '%s\n' "$$want" > $(DEV_STAMP)
-	DEV_UID=$$(id -u) DEV_GID=$$(id -g) $(COMPOSE_DEV) up --build
+# Rootless Docker maps container root to the caller, and the caller's own id to
+# one that owns nothing in the bind mount.
+	@if docker info --format '{{.SecurityOptions}}' | grep -q 'name=rootless'; then \
+		uid=0; gid=0; \
+	else \
+		uid=$$(id -u); gid=$$(id -g); \
+	fi; \
+	DEV_UID=$$uid DEV_GID=$$gid $(COMPOSE_DEV) up --build
 
 .PHONY: dev-down
 dev-down: ## Stop the dev stack, keep the database
