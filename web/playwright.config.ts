@@ -49,14 +49,14 @@ export default defineConfig({
   },
 
   projects: [
-    // The width sweep. Every spec that is not width-specific runs at all seven.
+    // The width sweep. Every spec that is not width-specific runs at all of them.
     ...WIDTHS.map((width) => ({
       name: `w${String(width)}`,
       // Three suffixes are excluded, and the reason differs for each. `.coarse`
       // needs a pointer these projects do not have. `.sweep` and `.sheet` set
       // their own viewport — the sweep because sizing the window IS the test,
       // the sheet because it drives the three widths a drawing exists at. Run
-      // by a width project they would each do their work seven times over and
+      // by a width project they would each do their work once per width and
       // ignore the width they were given.
       testIgnore: /\.(coarse|sheet|sweep)\.spec\.ts$/,
       ...(ONE_WIDTH_PER_LAYOUT.has(width) ? {} : { grepInvert: /@one-width-per-layout/ }),
@@ -68,7 +68,7 @@ export default defineConfig({
     })),
 
     // H1b. Two projects that own their own viewport, and therefore run once
-    // rather than seven times.
+    // rather than once per width.
     //
     // `sheet` compares the built page with the measurements the design handoff
     // draws, at the three widths a drawing exists for. `sweep` asks the

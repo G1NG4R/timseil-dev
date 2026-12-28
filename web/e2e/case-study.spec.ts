@@ -9,8 +9,8 @@
  * of every switch the page crosses.
  *
  * IT DOES NOT ASSERT PIXELS. The design sheets are canvases with fixed artboards
- * at 1440 and 390 and no reflow in between (build plan 6.2), so five of the
- * seven widths have no drawing to be compared against. What is stated here is
+ * at 1440 and 390 and no reflow in between (build plan 6.2), so the
+ * widths in between have no drawing to be compared against. What is stated here is
  * the behaviour the Intermediate Widths sheet writes out as rules — which
  * components are in one column and which are in two, what disappears rather
  * than shrinking, and that nothing scrolls sideways. H1b adds the sheet
@@ -168,6 +168,26 @@ test("the tiles wrap five to three to two", async ({ page }) => {
   expect(columns).toBe(width < 560 ? 2 : width < 720 ? 3 : 5);
 });
 
+// The rig has no api, so all five tiles are empty here: this is the outage state,
+// and it is the one in which the words are wider than a fifth of the column.
+test("no metric tile lets its words out of its frame", async ({ page }) => {
+  const tiles = await page.locator(".ops-tiles .tile").evaluateAll((els) =>
+    els.map((el) => {
+      const run = el.querySelector(".st-nodata-text");
+      return {
+        frame: el.getBoundingClientRect().right,
+        words: run === null ? null : run.getBoundingClientRect().right,
+      };
+    }),
+  );
+
+  expect(tiles).toHaveLength(5);
+  for (const { frame, words } of tiles) {
+    expect(words, "a tile without its NO DATA run").not.toBeNull();
+    expect(words).toBeLessThanOrEqual(frame);
+  }
+});
+
 // Weglassen vor Verkleinern, and the page may never scroll sideways. A `1fr`
 // column with implicit `min-width: auto` is the classic way to break this — the
 // stack line in the rail is a long unbroken run of names.
@@ -208,7 +228,7 @@ test("a system without a written case study has no page", async ({ page }) => {
 // ── The two U6 acceptance criteria, as assertions ───────────────────────────
 //
 // They are here and not in `case-study.build.spec.ts` because this is the file
-// that runs at all seven widths with the clicking rule attached, and both are
+// that runs at every checked width with the clicking rule attached, and both are
 // claims about the whole page rather than about one section.
 
 test("no section is a head without a body", async ({ page }) => {

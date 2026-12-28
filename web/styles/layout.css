@@ -256,7 +256,6 @@
   .nav-desktop  { display: none }
   .nav-button   { display: inline-flex }
   .foot-meta    { grid-template-columns: 1fr }   /* zwei Zeilen -> drei */
-  .sys-pin      { display: none }
 
   /* THE WORK ROW BECOMES A CARD HERE AND NOT AT 560, WHICH IS H6's MEASUREMENT
      AND NOT ITS PREFERENCE — the same sentence H5a had to write about
