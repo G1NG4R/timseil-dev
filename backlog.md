@@ -12,6 +12,59 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## Abnahme K1 und Dependabot-Welle · 28.12.2026 — sechs saubere Tausche, der siebte mit Loch
+
+**Live nachgemessen**
+
+- **K1 (#568, `3759407`):** `--dim` in Mocha ist live `#9399b2`, `--grid` ist in Mocha,
+  Tokyo Night und Latte leer. Metrik-Kacheln der Fallstudie bei acht Breiten in drei
+  Sprachen: 90 wartende Kacheln, alle `— NO DATA`, keine ragt heraus. 150 Kacheln mit
+  Werten, keine ragt heraus. Das Dokument läuft nirgends über.
+- **M2 (#569, `903f4c9`):** 27 Titel, neun verschiedene je Sprache. Sieben Radio-Inputs,
+  24×24 mit Maus bei 1440 und 44×44 mit Touch bei 390. Pfeiltasten, Tab und Neuladen
+  verhalten sich wie im Test.
+
+| PR | `main` | Zeuge je Pfad | Nicht-200 | `deploy` |
+|---|---|---|---|---|
+| #568 K1 | `3759407` | 570 | 0 | 492 s |
+| #569 M2 | `903f4c9` | 602 | 0 | 538 s |
+| #565 Go-Module | `c677d83` | 534 | 0 | 455 s |
+| #560 Loki | `44af73b` | 581 | 0 | 500 s |
+| #559 distroless | `980ab41` | 1754 | 0 | 292 s |
+| #564 node-exporter | `4eafbb6` | 508 | 0 | 426 s |
+| #561 Traefik im Labor | `84c9935` | 505 | **3** | 431 s |
+
+Pfade: `/`, `/privacy`, `/api/health`. `check-deployed` war nach jedem Tausch grün.
+
+**Gefunden**
+
+- **Der Tausch von #561 hat drei Anfragen verloren.** Um 13:51:43Z (± 2 s) je eine 503
+  auf `/` und `/privacy`, eine Sekunde später auf `/privacy` keine Verbindung.
+  `/api/health` hielt. Das sind rund 13 s nach dem `startedAt` des neuen `api`-Prozesses,
+  also das Band von #304. Der PR ändert nur `compose.lab.yaml`, der Inhalt ist nicht die
+  Ursache. Danach 70 von 70 auf sieben Pfaden. Die Welle endet hier: #563 und #566
+  bleiben offen.
+- **Ein reiner Digest-Wechsel kann ein Versionssprung sein.** #561 zeigte nur zwei
+  Prüfsummen. Aus den OCI-Labels gelesen sind es Traefik v3.7.16 und v3.8.3, und der
+  Kommentar daneben sagte v3.7.15. Betroffen ist nur `compose.lab.yaml`. Mit den
+  Schaltern des Labors und einem Datei-Router liefern beide dieselben 34 Messreihen.
+  Der Docker-Provider ist dabei nicht geprüft.
+- **#562 (Postgres 18.6 → 18.7) ist rot, weil eine erzeugte Datei fehlt.**
+  `api/internal/seed/stack.gen.json` nennt noch 18.6. `make gen` ändert genau diese
+  Zeile; der Weg steht in `.github/dependabot.yml`. Offen, weil der Merge die Datenbank
+  neu startet. `CLAUDE.md` und `README.md` nennen 18.6 von Hand.
+- **`publish` scheiterte einmal an einer abgerissenen Verbindung zu GHCR**
+  (`use of closed network connection`, `980ab41`). Der Deploy wurde übersprungen, live
+  blieb der Stand davor.
+- **sqlc 1.32 braucht Go 1.27.** Deshalb bleibt sqlc in #565 auf 1.31.1.
+
+**Offen**
+
+- Drei Werkzeuge haben neuere Versionen, und kein Bot hebt sie: cosign 3.1.3 → 3.1.7,
+  syft 1.51.1 → 1.58.0, golangci-lint 2.13.2 → 2.16.0. Der geplante `scan` ist deshalb
+  rot, die PR-Checks sind es nicht.
+- Das Menü auf `/fr` ist noch englisch, also sind es dort auch die Seitentitel.
+
 ## M2-Reste · 28.12.2026 — eigene Seitentitel, echte Radio-Knöpfe
 
 - **#553:** Jede Seite außer der Startseite trägt ihr Menüwort vor `timseil.dev`. Ein
