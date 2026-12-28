@@ -91,7 +91,6 @@
   --line:          rgba(139,152,166,.16);
   --line-soft:     rgba(139,152,166,.10);
   --line-faint:    rgba(139,152,166,.07);
-  --grid:          rgba(139,152,166,.028);
 
   /* Graph-Stufen: Akzent in vier Deckkraften, l0 ist Text */
   --l0: rgba(232,238,244,.05);
@@ -286,7 +285,7 @@
 
 [data-theme="mocha"] {           /* Catppuccin Mocha, offizielle Werte */
   --bg:#1E1E2E; --panel:#181825; --panel-active:#1F1F30;
-  --ink:#CDD6F4; --ink-2:#BAC2DE; --ink-3:#BAC2DE; --steel:#A6ADC8; --dim:#828BB8;
+  --ink:#CDD6F4; --ink-2:#BAC2DE; --ink-3:#BAC2DE; --steel:#A6ADC8; --dim:#9399B2;
   --acc:#CBA6F7; --acc-hi:#B4BEFE; --alert:#F38BA8; --amber:#FAB387; --on-cyan:#181825;
   --line-strong:rgba(166,173,200,.32); --line:rgba(166,173,200,.22);
   --line-soft:rgba(166,173,200,.13); --line-faint:rgba(166,173,200,.09);

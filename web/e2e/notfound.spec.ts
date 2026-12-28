@@ -251,7 +251,7 @@ test("the move lasts the token and not a literal", async ({ page }) => {
 test("replay fires the move again, once per click", async ({ page }) => {
   // The control is not drawn on the mobile artboard, and layout.css removes it
   // at 720 — so this test has nothing to click at 719 and 390. Skipped there
-  // rather than given a viewport of its own: the point of the seven width
+  // rather than given a viewport of its own: the point of the width
   // projects is that a spec runs at every width the site is checked at, and a
   // test that set its own would stop answering for the five in between.
   const width = page.viewportSize()?.width ?? 0;

@@ -168,6 +168,11 @@
   gap: var(--s-16);
 }
 
+/* Five across leaves a tile narrower than the 144px run from 720 up to about
+   1000. A tile keeps its words inside its own frame, so here the run may break
+   where every other `— NO DATA` on the site stays on one line. */
+.ops-tiles .st-nodata-text { white-space: normal; }
+
 /* "EMPTY ON PURPOSE". Amber, not alert — an empty tile is not an error. It used
    to say "the page's one red moment is the hero line"; U6 removed that line, so
    the page's one red is now the outage cell, which is the state #297 wanted and

@@ -805,8 +805,8 @@ const CASE_MAP = [
  * TWO ARTBOARDS AND NO THIRD. `Intermediate Widths` draws the case study a
  * third time at 1024 and says in the same breath why it does not draw this
  * page: "DIE STARTSEITE FEHLT ABSICHTLICH: ihr Umbau ist der einfachste von
- * allen — Terminal unter den Hero-Text, Reihenfolge bleibt." So five of the
- * seven checked widths have no drawing here, and home.sweep.spec.ts covers
+ * allen — Terminal unter den Hero-Text, Reihenfolge bleibt." So the
+ * checked widths in between have no drawing here, and home.sweep.spec.ts covers
  * them with the other question.
  *
  * WHAT IS DELIBERATELY ABSENT FROM THIS MAP, because a measurement of a
@@ -1765,7 +1765,7 @@ const WORK_MAP = [
  * lib/about/ and lib/i18n/, so the page in the rig is the page in production
  * and there is nothing to wait for and nothing to route around.
  *
- * TWO ARTBOARDS AND SEVEN CHECKED WIDTHS. The five between them have no
+ * TWO ARTBOARDS. The checked widths between them have no
  * drawing here, and about.sweep.spec.ts covers what happens across them.
  */
 const ABOUT_MAP = [
