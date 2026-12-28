@@ -12,6 +12,49 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## M2-Reste · 28.12.2026 — eigene Seitentitel, echte Radio-Knöpfe
+
+- **#553:** Jede Seite außer der Startseite trägt ihr Menüwort vor `timseil.dev`. Ein
+  Test prüft in allen drei Sprachen, dass kein Titel doppelt vorkommt.
+- **#554:** Die Farbschemata sind native Radio-Inputs: ein Tab-Stopp, Pfeiltasten
+  wechseln. Der Test drückt die Tasten.
+- **#257:** Mitgelöst. Das Input ist 24×24, der Farbpunkt bleibt 11×11. Bei 390 null
+  abweichende Pixel gegen die Live-Seite, geprüft in vier der sieben Schemata.
+- **Offen:** #529 (Klickfläche der Sprach- und Footer-Links) steht weiter als Ausnahme in
+  `web/e2e/axe.ts`. #492 wartet auf den Test mit einem Screenreader.
+
+## K1 umgesetzt · 28.12.2026 — neun Entscheidungen, ein echter Überlauf
+
+Alle Empfehlungen aus der Prüfung vom 27.12. sind angenommen. Die zwölf Issues, die
+nur ein altes Blatt betreffen, und #221 sind mit Begründung geschlossen.
+
+- **#428:** Die Metrik-Kacheln lassen `— NO DATA` jetzt umbrechen. 720 ist die achte
+  Prüfbreite, und die mitgeführte Ausnahme in `de.sweep.spec.ts` ist weg.
+- **#248:** `--dim` in Mocha ist `#9399B2`. Tokyo Night bleibt.
+- **#303:** `--grid` und sein Tailwind-Alias sind entfernt.
+- **#302:** `--st-dot` bleibt in `state.css`; der Grund steht jetzt daneben.
+- **#476:** Die Liste in ADR 0079 ist beispielhaft, das Register ist `stack.yaml`.
+
+Ohne Code, als Regel:
+
+- **#293:** Eine Beschriftung hat auf jeder Breite denselben Wortlaut.
+- **#294:** Nichts scrollt versteckt seitwärts. Was nicht passt, bricht um oder stapelt.
+- **#295:** Die Spalte „Anmerkung oder Text" gibt es in `INDEX.md` nicht, also nur zu.
+- **#309:** Die gebaute Beschriftung gilt, nicht die des Blatts.
+
+### Gefunden
+- **Der Überlauf war breiter als gemeldet.** #428 nannte 720 bis 722. Die Wörter ragten
+  in jeder fünfspaltigen Kachel unter 144 px Platz aus ihrem Rahmen; gesehen hat es nur
+  720, weil erst dort das Dokument mitwuchs. Der neue Test misst deshalb die Kachel und
+  nicht die Seite, und er war ohne die Korrektur rot.
+- **e2e auf dem neuen Rechner:** Chromium fehlen Systembibliotheken und jede Schrift. Ohne
+  Schriften stürzt der Tab ab, und das sieht im Bericht wie ein Testfehler aus. Dauerhaft
+  hilft `npx playwright install --with-deps chromium` (braucht sudo). `golangci-lint`
+  fehlt dort auch.
+- **Der erste Besuch der Startseite verschiebt selten das Layout,** um 0,0012 bei 1440.
+  `boot.spec.ts` sieht es lokal auf `main` in 1 von 96 Läufen, auf dem K1-Branch in 1 von
+  24, immer mit demselben Wert. Ursache offen; passt zu #238 (Ersatzschrift ohne Metrik).
+
 ## Nachtlauf · 27.12.2026 — Werkzeuge, und drei Reparaturen live nachgemessen
 
 **Live nachgemessen**
@@ -105,7 +148,7 @@ Beleg: #5 bis #13 und #292. #482 bleibt offen.
 
 ### Gefunden
 - `web/styles/layout.css:259` blendet `.sys-pin` aus, eine Klasse, die nichts mehr
-  trägt. Harmlos, geht mit der nächsten Änderung an der Datei.
+  trägt. Harmlos, geht mit der nächsten Änderung an der Datei. Erledigt am 28.12.
 
 ## Abnahme J2 · 27.12.2026 — live, `c0a0dd2`, `v0.53.0`
 
