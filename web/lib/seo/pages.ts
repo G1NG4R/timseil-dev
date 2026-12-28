@@ -25,7 +25,7 @@ import type { Metadata } from "next";
 import { caseStudyPaths } from "../../content/case-studies/index.ts";
 import { hasLog, postPath, postsOrNull, type PostRead } from "../content/posts.ts";
 import { alternatesFor } from "../i18n/alternates.ts";
-import { siteDescription } from "../i18n/messages.ts";
+import { navLabels, resolveMessages, siteDescription } from "../i18n/messages.ts";
 import { type Locale, localeHref } from "../i18n/routes.ts";
 import { AUTHOR, SITE_DESCRIPTION, SITE_NAME } from "../site.ts";
 
@@ -170,13 +170,41 @@ function entryFor(path: string): PageEntry {
   return entry;
 }
 
+/**
+ * The `<title>`: the word the menu or the footer already uses for the page, so
+ * no title has to be translated on its own. The homepage is the site's name.
+ *
+ * The words are drawn in capitals there. In a tab or a bookmark they are read as
+ * a label, so they are set in sentence case here.
+ */
+function pageTitle(locale: Locale, path: string): string {
+  if (path === "/") return SITE_NAME;
+
+  const { messages } = resolveMessages(locale);
+  const nav = navLabels(messages);
+  const words: Record<string, string | undefined> = {
+    work: nav.work,
+    blog: nav.log,
+    about: nav.about,
+    contact: nav.contact,
+    imprint: messages.imprint,
+    privacy: messages.privacy,
+  };
+  const [section, ...rest] = path.slice(1).split("/");
+  const word = words[section];
+  if (word === undefined) throw new Error(`no page title for: ${path}`);
+
+  const label = word[0] + word.slice(1).toLowerCase();
+  return `${[label, ...rest].join(": ")} — ${SITE_NAME}`;
+}
+
 /** Every route that may appear in `sitemap.xml`, language-free. */
 export function indexablePaths(): readonly string[] {
   return PAGES.filter((page) => page.indexable).map((page) => page.path);
 }
 
 /**
- * Everything a page has to say to a machine: the canonical URL, the four
+ * Everything a page has to say to a machine: its title, the canonical URL, the four
  * `hreflang` links, the feed, and the social card — plus the refusal, while the
  * page is still a stub.
  *
@@ -196,9 +224,11 @@ export function indexablePaths(): readonly string[] {
 export function seoFor(locale: Locale, path: string): Metadata {
   const { indexable } = entryFor(path);
   const url = localeHref(locale, path);
+  const title = pageTitle(locale, path);
   const description = siteDescription(locale);
 
   return {
+    title,
     alternates: {
       ...alternatesFor(locale, path),
       types: { "application/rss+xml": FEED },
@@ -212,13 +242,13 @@ export function seoFor(locale: Locale, path: string): Metadata {
       // setting `title: 'About'` and still emitting the layout's `og:title`
       // (generate-metadata.md:1405-1418). Left out, the card would carry no
       // title at all rather than falling back to the document's.
-      title: SITE_NAME,
+      title,
       description,
       images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: OG_ALT }],
     },
     twitter: {
       card: "summary_large_image",
-      title: SITE_NAME,
+      title,
       description,
       images: [OG_IMAGE],
     },

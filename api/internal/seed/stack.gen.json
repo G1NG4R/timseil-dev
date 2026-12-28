@@ -20,7 +20,7 @@
       "Next.js 16.4",
       "React 19.3",
       "Go 1.26",
-      "pgx 5.13",
+      "pgx 5.14",
       "sqlc 1.31",
       "goose 3.30",
       "PostgreSQL 18.6",

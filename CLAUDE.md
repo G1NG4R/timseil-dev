@@ -89,7 +89,7 @@ steht (ADR 0079).
 
 ## Prüfbreiten
 
-1440 · 1081 · 1079 · 1024 · 899 · 719 · 390 — jeder Schalter beidseitig.
+1440 · 1081 · 1079 · 1024 · 899 · 720 · 719 · 390 — jeder Schalter beidseitig.
 44px-Regel und read-only-Terminal hängen an `pointer: coarse`, nicht an der Breite.
 
 ## Definition of Done (Phase)
