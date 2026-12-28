@@ -82,7 +82,7 @@ services:
   # exactly the question worth carrying to the host.
   traefik:
     # traefik v3.7.15
-    image: traefik@sha256:c8a121e4bb1347e8fd52657fab12f2cb70b68f8a018895e2068f92c9e519b9c2
+    image: traefik@sha256:1b619d8d1a5b81c0669c88bb131d09e8fbf578f5105e6d4bc516121ef7db0a09
     restart: "no"
     command:
       - --global.checknewversion=false
