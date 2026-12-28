@@ -45,8 +45,8 @@ out_dir=${1:?usage: sbom.sh <out-dir> <image:tag> <expected-purl-prefix>}
 image=${2:?usage: sbom.sh <out-dir> <image:tag> <expected-purl-prefix>}
 expect=${3:?usage: sbom.sh <out-dir> <image:tag> <expected-purl-prefix>}
 
-# syft v1.51.1
-scanner=${SBOM_IMAGE:-ghcr.io/anchore/syft@sha256:95fe0835e5bebc6f8b1f8acef68d47d63d594ef4c0f25c097ff853b23cbac74c}
+# syft v1.58.0
+scanner=${SBOM_IMAGE:-ghcr.io/anchore/syft@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03}
 
 name=${image%%:*}
 tag=${image#*:}

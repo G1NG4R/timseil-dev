@@ -1,4 +1,4 @@
-# cosign v3.1.3 — the tool that signs and the tool that verifies must be one
+# cosign v3.1.7 — the tool that signs and the tool that verifies must be one
 # number, so it lives here and nowhere else. tools/sign.sh and
 # tools/verify-supply-chain.sh both read this file; signing with one version and
 # verifying with another would be testing two programs against each other.
@@ -10,4 +10,4 @@
 # Same shape as .golangci-lint-version, and the same known cost: no ecosystem
 # bumps this line. dependabot.yml reads Dockerfiles and compose files, not a
 # hash in a text file, so a person has to lift it. Named in backlog.md.
-ghcr.io/sigstore/cosign/cosign@sha256:9e5c2f2edc34351160407ca3416c61855bdf9403c3c5936e0f0be7fc261611b8
+ghcr.io/sigstore/cosign/cosign@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d
