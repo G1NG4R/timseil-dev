@@ -9,7 +9,7 @@
  * frame that annotates its single-column rebuild. This page has none, and the
  * same sheet says why in the same breath: "DIE STARTSEITE FEHLT ABSICHTLICH:
  * ihr Umbau ist der einfachste von allen — Terminal unter den Hero-Text,
- * Reihenfolge bleibt." Five of the seven checked widths therefore have no
+ * Reihenfolge bleibt." The checked widths in between therefore have no
  * drawing here, and home.sweep.spec.ts asks the other question about them.
  */
 import generated from "./oracle/home.gen.json";

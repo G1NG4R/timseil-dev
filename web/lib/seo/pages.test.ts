@@ -282,6 +282,41 @@ void test("a German sentence never appears on a route that serves English", () =
   assert.notEqual(seoFor("en", "/").openGraph?.description, de.siteDescription);
 });
 
+// #553. A title is what a screen reader says first and all a tab or a bookmark
+// shows. `/fr` serves English words, so its titles are the English ones.
+void test("no two pages share a title, in any language", () => {
+  for (const locale of LOCALES) {
+    const titles = PAGES.map(({ path }) => seoFor(locale, path).title);
+    assert.equal(new Set(titles).size, PAGES.length, `${locale}: ${JSON.stringify(titles)}`);
+  }
+});
+
+void test("a title is the menu's word in the page's language, and the homepage's is the name", () => {
+  const expected = {
+    en: ["Work", "Log", "About", "Contact", "Imprint", "Privacy", "Work: timseil-dev"],
+    de: ["Arbeit", "Log", "Über mich", "Kontakt", "Impressum", "Datenschutz", "Arbeit: timseil-dev"],
+  };
+  const paths = ["/work", "/blog", "/about", "/contact", "/imprint", "/privacy", "/work/timseil-dev"];
+
+  for (const locale of LOCALES) {
+    assert.equal(seoFor(locale, "/").title, "timseil.dev");
+    const words = locale === "de" ? expected.de : expected.en;
+    paths.forEach((path, index) => {
+      assert.equal(seoFor(locale, path).title, `${words[index]} \u2014 timseil.dev`);
+    });
+  }
+});
+
+void test("the card carries the page's own title", () => {
+  for (const { path } of PAGES) {
+    for (const locale of LOCALES) {
+      const meta = seoFor(locale, path);
+      assert.equal(meta.openGraph?.title, meta.title, `og ${locale} ${path}`);
+      assert.equal(meta.twitter?.title, meta.title, `twitter ${locale} ${path}`);
+    }
+  }
+});
+
 // The two tables are separate files and must not drift: a nav entry pointing at
 // a route with no metadata decision is a link into an undecided page.
 void test("every nav target is a page this table knows", () => {

@@ -18,8 +18,8 @@
  * overflow at any of the 53 samples between 1440 and 390 — that is the one
  * German can break without moving a single switch.
  *
- * `about.spec.ts` ALREADY READS `scrollWidth` AT SEVEN WIDTHS and it is not
- * the same check: seven rows cannot see what happens between them, and a label
+ * `about.spec.ts` ALREADY READS `scrollWidth` AT THE CHECKED WIDTHS and it is not
+ * the same check: a handful of rows cannot see what happens between them, and a label
  * that outgrows its cell does it at one particular width.
  */
 import { expect, test } from "@playwright/test";
@@ -60,39 +60,8 @@ const ROUTES = [
   // U8a PUTS PROSE ON THIS ROUTE AND THAT IS WHY IT IS HERE. The rail is six
   // captions in one row — `Bare-Metal-Cluster` is the longest of them — and a
   // caption that outgrows its column does it at one particular width, which is
-  // the one thing the seven checked widths in about.spec.ts cannot see.
+  // the one thing the checked widths in about.spec.ts cannot see.
   "/de/about",
-];
-
-/**
- * One overflow this file found and did not cause, carried by name.
- *
- * MEASURED IN ALL THREE LANGUAGES AND IDENTICAL IN ALL THREE: `/work/timseil-dev`,
- * `/de/work/timseil-dev` and `/fr/work/timseil-dev` each put the document 2 px
- * wider than the window at 720, and 3 px at 721 and 722. So it is not German,
- * and U8 is only the first thing to sample the width it happens at.
- *
- * WHAT IT IS. `span.st-nodata-text` — the `— NO DATA` run — is 144 px wide and
- * does not break. The five metric tiles reflow 2 → 3 → 5 and the five-column
- * form arrives at 720, where a fifth of the content column is narrower than
- * 144 px. It is therefore the OUTAGE state only: with numbers in the tiles the
- * row fits, and this rig has no api, which is also the only reason it is
- * visible here at all.
- *
- * WHY NOTHING CAUGHT IT. `case-study.spec.ts` asserts `scrollWidth <=
- * clientWidth` already, and it runs at the seven checked widths — which hold
- * 719 but not 720. CLAUDE.md asks for "jeder Schalter beidseitig"; the tile
- * switch is at 720 and the list carries only the side below it. That hole is
- * the finding, and the 2 px is the symptom.
- *
- * NOT FIXED HERE. The fix is either a width in that list or a change to the
- * reflow the Intermediate Widths sheet draws, and both are decisions of their
- * own. It is written up in backlog.md under U8 · Gefunden, and this entry goes
- * red the day the number changes — which is the half a carried exception has to
- * do to be worth more than a deleted test.
- */
-const CARRIED: readonly { route: string; width: number; over: number }[] = [
-  { route: "/de/work/timseil-dev", width: 720, over: 2 },
 ];
 
 test.describe("German does not move a switch", () => {
@@ -146,11 +115,7 @@ test.describe("nothing German overflows", () => {
         if (box.scroll > box.client) worst.push({ width, over: box.scroll - box.client });
       }
 
-      const carried = CARRIED.filter((entry) => entry.route === route).map(
-        ({ width, over }) => ({ width, over }),
-      );
-
-      expect(worst, `${route} overflows horizontally`).toEqual(carried);
+      expect(worst, `${route} overflows horizontally`).toEqual([]);
     });
   }
 });

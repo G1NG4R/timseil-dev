@@ -62,7 +62,6 @@
   --color-line:        var(--line);
   --color-line-soft:   var(--line-soft);
   --color-line-faint:  var(--line-faint);
-  --color-grid:        var(--grid);
 
   /* G3. Four surfaces the chrome needs; none of them will ever be reached as a
      utility — they are gradient stops and a ::backdrop in chrome.css. Mapped
