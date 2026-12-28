@@ -89,6 +89,7 @@ git init -q -b main .
 git config user.email selftest@localhost
 git config user.name selftest
 git config commit.gpgsign false
+git config tag.gpgsign false
 git config core.hooksPath .githooks
 git add -A >/dev/null
 
@@ -1706,6 +1707,7 @@ mkdir -p vermod
   git config user.email selftest@localhost
   git config user.name selftest
   git config commit.gpgsign false
+  git config tag.gpgsign false
   : > a.txt && git add a.txt && git commit -qm "one"
 ) >/dev/null 2>&1
 
@@ -2586,6 +2588,7 @@ relrepo() { # relrepo <commit subject>…
     git config user.email selftest@localhost
     git config user.name selftest
     git config commit.gpgsign false
+    git config tag.gpgsign false
     : > f
     git add f
     for msg in "$@"; do
