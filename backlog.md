@@ -40,6 +40,9 @@ Ohne Code, als Regel:
   Schriften stürzt der Tab ab, und das sieht im Bericht wie ein Testfehler aus. Dauerhaft
   hilft `npx playwright install --with-deps chromium` (braucht sudo). `golangci-lint`
   fehlt dort auch.
+- **Der erste Besuch der Startseite verschiebt selten das Layout,** um 0,0012 bei 1440.
+  `boot.spec.ts` sieht es lokal auf `main` in 1 von 96 Läufen, auf dem K1-Branch in 1 von
+  24, immer mit demselben Wert. Ursache offen; passt zu #238 (Ersatzschrift ohne Metrik).
 
 ## Nachtlauf · 27.12.2026 — Werkzeuge, und drei Reparaturen live nachgemessen
 
