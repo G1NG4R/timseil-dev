@@ -12,6 +12,35 @@ und eine unvollständige Wegbeschreibung für jemand anderen.
 
 ---
 
+## K1 umgesetzt · 28.12.2026 — neun Entscheidungen, ein echter Überlauf
+
+Alle Empfehlungen aus der Prüfung vom 27.12. sind angenommen. Die zwölf Issues, die
+nur ein altes Blatt betreffen, und #221 sind mit Begründung geschlossen.
+
+- **#428:** Die Metrik-Kacheln lassen `— NO DATA` jetzt umbrechen. 720 ist die achte
+  Prüfbreite, und die mitgeführte Ausnahme in `de.sweep.spec.ts` ist weg.
+- **#248:** `--dim` in Mocha ist `#9399B2`. Tokyo Night bleibt.
+- **#303:** `--grid` und sein Tailwind-Alias sind entfernt.
+- **#302:** `--st-dot` bleibt in `state.css`; der Grund steht jetzt daneben.
+- **#476:** Die Liste in ADR 0079 ist beispielhaft, das Register ist `stack.yaml`.
+
+Ohne Code, als Regel:
+
+- **#293:** Eine Beschriftung hat auf jeder Breite denselben Wortlaut.
+- **#294:** Nichts scrollt versteckt seitwärts. Was nicht passt, bricht um oder stapelt.
+- **#295:** Die Spalte „Anmerkung oder Text" gibt es in `INDEX.md` nicht, also nur zu.
+- **#309:** Die gebaute Beschriftung gilt, nicht die des Blatts.
+
+### Gefunden
+- **Der Überlauf war breiter als gemeldet.** #428 nannte 720 bis 722. Die Wörter ragten
+  in jeder fünfspaltigen Kachel unter 144 px Platz aus ihrem Rahmen; gesehen hat es nur
+  720, weil erst dort das Dokument mitwuchs. Der neue Test misst deshalb die Kachel und
+  nicht die Seite, und er war ohne die Korrektur rot.
+- **e2e auf dem neuen Rechner:** Chromium fehlen Systembibliotheken und jede Schrift. Ohne
+  Schriften stürzt der Tab ab, und das sieht im Bericht wie ein Testfehler aus. Dauerhaft
+  hilft `npx playwright install --with-deps chromium` (braucht sudo). `golangci-lint`
+  fehlt dort auch.
+
 ## Nachtlauf · 27.12.2026 — Werkzeuge, und drei Reparaturen live nachgemessen
 
 **Live nachgemessen**
@@ -105,7 +134,7 @@ Beleg: #5 bis #13 und #292. #482 bleibt offen.
 
 ### Gefunden
 - `web/styles/layout.css:259` blendet `.sys-pin` aus, eine Klasse, die nichts mehr
-  trägt. Harmlos, geht mit der nächsten Änderung an der Datei.
+  trägt. Harmlos, geht mit der nächsten Änderung an der Datei. Erledigt am 28.12.
 
 ## Abnahme J2 · 27.12.2026 — live, `c0a0dd2`, `v0.53.0`
 
