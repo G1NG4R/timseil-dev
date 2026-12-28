@@ -555,7 +555,45 @@ html:has(dialog.menu[open]) { overflow: hidden; }
 /* The theme swatch row. The base gap is here rather than inline on the
    component so that layout.css can raise it for a fine pointer — an inline
    declaration wins over every stylesheet rule, media query or not. #257. */
-.theme-row { gap: var(--s-8); }
+.theme-row { display: flex; align-items: center; gap: var(--s-8); }
+
+/* The swatch is drawn 11 x 11 and the input around it is 24 x 24, which is what
+   WCAG 2.5.8 asks of a target. The negative margin gives the extra back to the
+   row, so nothing on the page moves. `color` is the palette's swatch, set on the
+   element. */
+.theme-row input {
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -6.5px;
+  cursor: pointer;
+  opacity: .55;
+  transition: opacity var(--d-color) linear;
+}
+.theme-row input::before {
+  content: "";
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: currentColor;
+}
+
+/* The choice is never colour alone: full opacity and a border in the accent. In
+   the swatch's own colour the border disappears on Latte, contrast 1.00. */
+.theme-row input:checked { opacity: 1; }
+.theme-row input:checked::before { border-color: var(--acc); }
+
+/* The ring belongs around the swatch, not around the box that takes the click. */
+.theme-row input:focus-visible { outline: none; }
+.theme-row input:focus-visible::before {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
 
 .foot-mail {
   transition:

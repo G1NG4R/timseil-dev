@@ -3,17 +3,18 @@ import { POSTS_DIR, postSource, readPosts } from "../lib/content/posts";
 import { LOG_ROWS } from "../lib/home/posts";
 
 /**
- * The seven widths, in one place, because they are one list.
+ * The checked widths, in one place, because they are one list.
  *
- * CLAUDE.md, "Prüfbreiten": 1440 · 1081 · 1079 · 1024 · 899 · 719 · 390 — every
- * switch from both sides. 1081/1079 and 900/899 are pairs on purpose: they sit
- * one pixel apart around a breakpoint, so a rule that fires at the wrong
- * comparison is caught rather than straddled.
+ * CLAUDE.md, "Prüfbreiten": 1440 · 1081 · 1079 · 1024 · 899 · 720 · 719 · 390.
+ * 1081/1079 and 720/719 are pairs on purpose: they sit around a breakpoint, so
+ * a rule that fires at the wrong comparison is caught rather than straddled.
+ * 720 joined after the metric tiles overflowed at exactly that width and the
+ * list held only the side below it (#428).
  *
  * The heights are not a measurement of anything and are chosen to be tall
  * enough that a page is not scrolled by accident.
  */
-export const WIDTHS = [1440, 1081, 1079, 1024, 899, 719, 390] as const;
+export const WIDTHS = [1440, 1081, 1079, 1024, 899, 720, 719, 390] as const;
 
 export type Width = (typeof WIDTHS)[number];
 
@@ -299,7 +300,7 @@ export function column(viewport: number): number {
  * (artboard `#1c`, `data-screen-label="Fallstudie 1024"`), which is the frame
  * that annotates the single-column rebuild.
  *
- * So four of the seven checked widths have no drawing: 1081, 1079, 899, 719.
+ * So the other checked widths have no drawing: 1081, 1079, 899, 720, 719.
  * They are covered by the sweep instead, which asks a different question — not
  * "does this match a picture" but "does this obey the arithmetic of its grid".
  */

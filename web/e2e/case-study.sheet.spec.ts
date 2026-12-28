@@ -11,8 +11,8 @@
  * `case-study.spec.ts` says in its header that "five of the seven widths have
  * no drawing to be compared against" — one artboard short. `Case Study Template`
  * draws 1440 and 390; `Intermediate Widths` draws the case study a third time
- * at 1024, in the frame that annotates the single-column rebuild. Four widths
- * have no drawing: 1081, 1079, 899, 719, and `layout.sweep.spec.ts` covers them
+ * at 1024, in the frame that annotates the single-column rebuild. Five widths
+ * have no drawing: 1081, 1079, 899, 720, 719, and `layout.sweep.spec.ts` covers them
  * with a different question.
  */
 // Imported rather than read off disk: `resolveJsonModule` is on, Playwright
