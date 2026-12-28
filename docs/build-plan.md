@@ -51,7 +51,7 @@ Das ist strenger als „brauchen wir das zum Online-Gehen", und es ist der Grund
 | SBOM, Signatur, Provenance | Nein — die Seite behauptet es nicht | danach** |
 | Error-Budget-Spiel (404) | Nein — die 404 funktioniert ohne es, **und es wird besser mit echtem Budget** | danach |
 | Ambient-Ebene | Nein — 6 % Deckkraft | danach |
-| Threat Model | Nein — ein Dokument | danach |
+| Threat Model (schlank) | Nein — aber es steuert die Härtung in L3 bis L5. Danach geschrieben, erzählt es sie nur nach | **Launch** (L2) |
 
 \* **Ausnahme:** ein einfacher Uptime-Alert per Mail bleibt im Launch-Pfad. Eine Seite, deren Ausfall du erst bemerkst, wenn du zufällig hinsiehst, widerspricht ihrer eigenen Erzählung.
 
@@ -78,9 +78,9 @@ Der Grund bleibt: **die Komplexität dieser Seite ist ihr Inhalt.** Terminal, Bo
 
 ### Was du trotzdem gewinnst
 
-Die acht verschobenen Phasen ergeben Inhalt, den du sonst erfinden müsstest: **verteilte Traces auf einem VPS · SLO-Alerting und Fehlerbudgets · Threat Model · signierte Images mit Provenance · Monitoring auf einen eigenen Host trennen.** Fünf Blogeinträge für einen Blog, der am Launch-Tag leer ist.
+Die acht verschobenen Phasen ergeben Inhalt, den du sonst erfinden müsstest: **verteilte Traces auf einem VPS · SLO-Alerting und Fehlerbudgets · signierte Images mit Provenance · Monitoring auf einen eigenen Host trennen.** Dazu die ausführliche Fassung des Threat Models: fünf Blogeinträge für einen Blog, der am Launch-Tag leer ist.
 
-**Ein Risiko dazu:** verschobene Arbeit an einem Privatprojekt hat eine hohe Sterblichkeit. Läuft die Seite und sieht gut aus, sinkt die Lust auf das Threat Model spürbar. Deshalb die Regel, nach der die Liste zusammengestellt ist: **jede verschobene Phase muss zu etwas Sichtbarem führen** — einem Blogeintrag, einer Metrik, einem Track, der auf `APPLIED` springt. Reine Pflichtphasen ohne Sichtbarkeit verschiebst du besser nicht.
+**Ein Risiko dazu:** verschobene Arbeit an einem Privatprojekt hat eine hohe Sterblichkeit. Läuft die Seite und sieht gut aus, sinkt die Lust auf Traces und Alarme spürbar. Deshalb die Regel, nach der die Liste zusammengestellt ist: **jede verschobene Phase muss zu etwas Sichtbarem führen** — einem Blogeintrag, einer Metrik, einem Track, der auf `APPLIED` springt. Reine Pflichtphasen ohne Sichtbarkeit verschiebst du besser nicht.
 
 ---
 
@@ -931,9 +931,9 @@ Prometheus kann über die Admin-API Zeitreihen löschen, Loki liefert deine gesa
 
 ### 11.5 Threat Model wandert nach vorn
 
-L6 stand als Post-Launch-Phase im Plan. **Das war falsch herum:** ein Threat Model, das nach der Härtung entsteht, dokumentiert nur, was du ohnehin gebaut hast. Davor gebaut, steuert es die Härtung.
+Das Threat Model stand als Post-Launch-Phase im Plan. **Das war falsch herum:** ein Threat Model, das nach der Härtung entsteht, dokumentiert nur, was du ohnehin gebaut hast. Davor gebaut, steuert es die Härtung.
 
-Deshalb: **eine schlanke Fassung vor L2** (eine Stunde, STRIDE über die sieben Container, jede Bedrohung → Maßnahme oder bewusst akzeptiert), die ausführliche Fassung als Blogeintrag danach.
+Deshalb: **eine schlanke Fassung als Phase L2, vor L3** (eine Stunde, STRIDE über die Container, jede Bedrohung → Maßnahme oder bewusst akzeptiert), die ausführliche Fassung als Blogeintrag danach.
 
 ---
 
@@ -1370,7 +1370,7 @@ DNS in der OVH-Zone: `MX` auf `mx*.mail.ovh.net` · **genau ein** `v=spf1` mit `
 *Postfach und Records sind eine Phase — ohne die Records ist der erste Formular-Test wertlos und schadet der Domain-Reputation.*
 *Fertig wenn:* mail-tester ≥ 9/10.
 
-**L2 · Threat Model (schlank)** — eine Stunde STRIDE über die sieben Container aus Kapitel 11.1. Jede Bedrohung bekommt eine Maßnahme oder wird bewusst akzeptiert, mit Begründung. **Steuert L3–L5** — deshalb steht es davor.
+**L2 · Threat Model (schlank)** — eine Stunde STRIDE über die Container aus Kapitel 11.1. Jede Bedrohung bekommt eine Maßnahme oder wird bewusst akzeptiert, mit Begründung. **Steuert L3–L5** — deshalb steht es davor.
 *Fertig wenn:* `docs/threat-model.md` liegt vor, und jede Zeile daraus hat einen Adressaten in L3–L5.
 
 **L3 · Zugänge dichtmachen** — die zwei ernsten Funde aus Kapitel 11.2:
@@ -1423,7 +1423,7 @@ Dazu die Konto-Ebene, die technisch nichts kostet und alles rettet: **2FA auf OV
 
 | | Inhalt | Ergibt |
 |---|---|---|
-| **P0** | **Die 8 verschobenen Phasen** (siehe Kapitel „Zwei Pfade") | Traces, Tempo, Dashboards, Burn-Rate-Alerts, Faro, Threat Model, Error-Budget-Spiel, Ambient-Ebene — **fünf Blogeinträge** |
+| **P0** | **Die 8 verschobenen Phasen** (siehe Kapitel „Zwei Pfade") | Traces, Tempo, Dashboards, Burn-Rate-Alerts, Faro, Error-Budget-Spiel, Ambient-Ebene — mit der ausführlichen Fassung des Threat Models **fünf Blogeinträge** |
 | **P0b** | **Observability auf einen zweiten Host** — Alloy auf `remote_write`, WireGuard-Tunnel, Firewall, Tempo dazu, **Loki-Chunks nach S3** (macht den Umzug trivial) | Kommt mit Projekt 2, das den Host mitträgt. **Blogeintrag: „Wann ich Monitoring getrennt habe — und warum nicht am ersten Tag"** |
 | **P1** | **`vat-check` live bringen** | Zweites System → **erste `core`-Tracks werden möglich.** Der stärkste Hebel von allen. |
 | **P2** | k3s statt Compose | Blogeintrag „Kubernetes auf einem nackten VPS" |

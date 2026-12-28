@@ -604,6 +604,8 @@ Der Phasen-PR schließt es mit `Closes #N`.
 
 - **L2 (#484):** Stufe L sagt „alle im Launch-Pfad", die Tabelle in „Zwei Pfade"
   und P0 führen das Threat Model als „danach". Vor dem Bau entscheiden.
+  **Entschieden 28.12.2026:** Launch-Pfad. Die Zahlen 76 und 8 stimmen, nur die
+  zwei Aufzählungen und Kapitel 11.5 nannten es falsch.
 - **M6 (#496):** U9 wartet auf den Cutover in einem anderen Repository, und der
   Plan sagt nicht, ob der Launch auf U9 wartet.
 
