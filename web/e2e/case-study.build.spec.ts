@@ -8,7 +8,7 @@
  * gone, `.03 BUILD` is now `.01`, and a spec called `.arch` would be the same
  * class of stale pointer as a head with no body.
  *
- * NO SUFFIX, so this file runs at all seven widths. The rules below are about
+ * NO SUFFIX, so this file runs at every checked width. The rules below are about
  * behaviour, and `case-study.sheet.spec.ts` is where a measurement is held
  * against a drawing, at the three widths that have one.
  *

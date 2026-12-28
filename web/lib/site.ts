@@ -86,9 +86,8 @@ export const REPO_URL = "https://github.com/G1NG4R/timseil-dev";
  *  French exists. It will need no edit when it does: `resolveMessages` already
  *  decides it.
  *
- *  There is no SITE_TITLE beside it. `SITE_NAME` is the same string and the
- *  same claim — the `<title>` of this site is its name, and will stay so until
- *  a stage-H page has a title of its own to put in front of it. */
+ *  There is no SITE_TITLE beside it. The homepage's `<title>` is `SITE_NAME`,
+ *  and lib/seo/pages.ts puts the page's own word in front of it elsewhere. */
 export const SITE_DESCRIPTION =
   "Junior DevOps portfolio — Kubernetes on bare metal, Luxembourg.";
 
