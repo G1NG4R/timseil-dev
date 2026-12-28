@@ -332,13 +332,13 @@ Preis, benannt: kein WAF, VPS-IP sichtbar. Aufgefangen am Origin — Rate-Limit 
 | **Integration** | Postgres-Service in Actions | Store gegen echtes Postgres 18.6 | jeder PR |
 | **Contract** | OpenAPI-Validator, beidseitig | jede Antwort gegen `openapi.yaml` | jeder PR |
 | **E2E** | Playwright | kritische Pfade **und kaputte Fälle** | jeder PR |
-| **Visual Regression** | Playwright Screenshots | 7 Breiten, **Kernseiten** (Home, Case Study, 404) | jeder PR |
+| **Visual Regression** | Playwright Screenshots | 8 Breiten, **Kernseiten** (Home, Case Study, 404) | jeder PR |
 | **A11y** | axe-core in Playwright | alle Seiten, 0 Verstöße | jeder PR |
 | **Performance** | Lighthouse CI | Budget aus L8 | jeder PR |
 | **Load** | k6 | Baseline + Spike + 15-min-Soak | vor Release |
 | **Chaos** | manuelle Drills | 6 Szenarien | Stufe M, dann quartalsweise |
 
-**Zur Visual Regression, ehrlich:** Baselines für *alle* Seiten × 7 Breiten sind ein Wartungsklotz — jede Design-Anpassung bricht Dutzende Bilder. Deshalb: alle sieben Breiten, aber nur für die drei Seiten, auf denen es wirklich zählt. Der Rest wird per axe und manueller Sichtprüfung abgedeckt.
+**Zur Visual Regression, ehrlich:** Baselines für *alle* Seiten × 8 Breiten sind ein Wartungsklotz — jede Design-Anpassung bricht Dutzende Bilder. Deshalb: alle acht Breiten, aber nur für die drei Seiten, auf denen es wirklich zählt. Der Rest wird per axe und manueller Sichtprüfung abgedeckt.
 
 **Zum Soak-Test:** 15 Minuten reichen, um ein Speicherleck sichtbar zu machen. Eine Stunde ist bei diesem Traffic Ritual, keine Erkenntnis.
 
@@ -388,7 +388,7 @@ make design       # serve@14.2.5, Port 4000
 
 **Wofür der Server dann gut ist:** für eine stabile, rechnerunabhängige URL. Daran hängt der Playwright-Vergleich ab H1 — ein Screenshot-Lauf soll keinen absoluten Pfad deines Rechners einbacken. Zwei Eigenheiten: `serve` schneidet `.html` in der URL ab, und sein `--no-port-switching` ist in 14.2.5 wirkungslos (bei belegtem Port bindet es wortlos einen anderen) — deshalb prüft das Make-Target den Port selbst.
 
-**Was der Vergleich nicht leisten kann:** die Blätter sind Canvases mit **festen Artboards**. Gezeichnet sind 1440 und 390, mehr nicht — ein schmaleres Fenster löst keinen Reflow aus. Gegen die Referenz vergleichbar sind also zwei der sieben Prüfbreiten; die übrigen fünf laufen gegen die eigenen Baselines der Seite. Das ist trotzdem der produktivste Prompt der ganzen Stufe H.
+**Was der Vergleich nicht leisten kann:** die Blätter sind Canvases mit **festen Artboards**. Gezeichnet sind 1440 und 390, mehr nicht — ein schmaleres Fenster löst keinen Reflow aus. Gegen die Referenz vergleichbar sind also zwei der acht Prüfbreiten; die übrigen sechs laufen gegen die eigenen Baselines der Seite. Das ist trotzdem der produktivste Prompt der ganzen Stufe H.
 
 ### 6.3 `docs/design/INDEX.md`
 
@@ -516,7 +516,7 @@ Build-Plans. Wenn du meinst, eins davon zu brauchen: frag mich, bau es nicht.
 
 ## Prüfbreiten
 
-1440 · 1081 · 1079 · 1024 · 899 · 719 · 390 — jeder Schalter beidseitig.
+1440 · 1081 · 1079 · 1024 · 899 · 720 · 719 · 390 — jeder Schalter beidseitig.
 44px-Regel und read-only-Terminal hängen an `pointer: coarse`, nicht an der Breite.
 
 ## Definition of Done (Phase)
@@ -1232,7 +1232,7 @@ docker compose rm -s -f api2 web2
 
 Pro Phase: bauen, **Leerzustand zuerst**, Visual-Regression-Baselines, axe-core grün. Trefferflächen **nachmessen, nicht greppen** — dein eigener Konsistenzlauf hat genau diesen Fehler gefunden.
 
-**Vor H1 einmalig einrichten:** Playwright-Vergleich gegen `make design` bei 1440 · 1081 · 1079 · 1024 · 899 · 719 · 390. Das ist kein Nice-to-have — **dein eigener Konsistenzlauf fand 18 Abweichungen über 11 Seiten, drei davon kritisch.** Genau beim Bauen vieler ähnlicher Seiten ist der Nutzen am höchsten, und genau dort entsteht die Drift.
+**Vor H1 einmalig einrichten:** Playwright-Vergleich gegen `make design` bei 1440 · 1081 · 1079 · 1024 · 899 · 720 · 719 · 390. Das ist kein Nice-to-have — **dein eigener Konsistenzlauf fand 18 Abweichungen über 11 Seiten, drei davon kritisch.** Genau beim Bauen vieler ähnlicher Seiten ist der Nutzen am höchsten, und genau dort entsteht die Drift.
 
 **H1 · Case Study: Hero, Spec-Rail, Metriken** — zuerst gebaut, weil sie am Launch-Tag dein stärkstes Argument ist. Spec-Rail sticky bei `top: 96px`, Metrik-Kacheln mit `— NO DATA`, Problem-Abschnitt, Constraints.
 

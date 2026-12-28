@@ -5,7 +5,7 @@
 // request and appears on no log line.
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 
 import {
   type ThemeId,
@@ -54,15 +54,18 @@ const THEMES: { id: ThemeId | null; label: string; swatch: string }[] = [
  * stylistic one: the theme is an external system, and useSyncExternalStore is
  * how you subscribe to one.
  *
- * The swatches are 11 × 11 and that does not break the 44px rule: layout.css
- * grows every `button` to 44 inside its `@media (pointer: coarse)` block, and
- * the rule hangs on the pointer, not on the viewport width.
+ * REAL RADIOS, AND THE BROWSER BRINGS THE KEYS. #554: one tab stop for the
+ * group and arrow keys that move the choice are what `radio` promises, and a
+ * native input keeps that promise without a key handler. How they look is in
+ * chrome.css, the 44px for a finger in layout.css.
  *
  * TWO WORDS COME IN AND SEVEN STAY. `THEME` and the group's label are prose;
  * the palette names are not — "Catppuccin Mocha" and "Gruvbox Light" are what
  * their authors called them, in every language.
  */
 export function ThemeSwitch({ label, aria }: { label: string; aria: string }) {
+  // The gallery draws this beside the footer's own, and radios group by name.
+  const name = useId();
   const active = useSyncExternalStore<ThemeId | null>(
     subscribeTheme,
     currentTheme,
@@ -75,23 +78,7 @@ export function ThemeSwitch({ label, aria }: { label: string; aria: string }) {
   }
 
   return (
-    // `.theme-row` exists so that layout.css can reach the space BETWEEN the
-    // swatches without moving the label with it. #257: at a fine pointer the
-    // targets are 11px with 8px of gap, which puts their centres 19px apart,
-    // and WCAG 2.2 AA 2.5.8 wants 24. The class is the seam; the rule and the
-    // reason are in layout.css, beside the coarse-pointer block it belongs
-    // next to.
-    <div
-      role="radiogroup"
-      aria-label={aria}
-      className="theme-row"
-      // THE GAP IS NOT INLINE, and finding out why cost a red test. An inline
-      // declaration beats every stylesheet rule regardless of specificity, so
-      // `gap` written here could not be overridden by a media query at all —
-      // layout.css's fine-pointer rule was correct and simply never applied.
-      // The base value moved to chrome.css, where the rest of the footer is.
-      style={{ display: "flex", alignItems: "center" }}
-    >
+    <div role="radiogroup" aria-label={aria} className="theme-row">
       <span
         style={{
           font: "500 var(--t-mono-9)/1 var(--mono)",
@@ -101,46 +88,23 @@ export function ThemeSwitch({ label, aria }: { label: string; aria: string }) {
       >
         {label}
       </span>
-      {THEMES.map((theme) => {
-        const on = theme.id === active;
-        return (
-          <button
-            key={theme.id ?? "noir"}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            aria-label={theme.label}
-            title={theme.label}
-            onClick={() => {
-              pick(theme.id);
-            }}
-            style={{
-              width: 11,
-              height: 11,
-              padding: 0,
-              cursor: "pointer",
-              background: theme.swatch,
-              // The selection is never colour alone: full opacity AND a border
-              // in the ACCENT, against the line token otherwise.
-              //
-              // The accent, not the swatch, and the difference is the whole of
-              // this file's history. The handoff's code sample draws the active
-              // border in `t.swatch`; on Latte that is #EFF1F5 sitting on a
-              // #EFF1F5 page, so the one button that must be legible is the one
-              // that disappears — contrast 1.00, measured. Both prose sources
-              // say otherwise (build plan Anhang B: "aktiv = volle Deckkraft
-              // und Akzentrahmen"; docs/design/README.md: "den Rahmen in
-              // Akzentfarbe"), and docs/design/INDEX.md settles the tie: form
-              // holds, the build plan's facts win. --acc restores 5.78 on Latte
-              // and 5.82 on Gruvbox Light.
-              border: `1px solid ${on ? "var(--acc)" : "var(--line-strong)"}`,
-              borderRadius: "var(--radius)",
-              opacity: on ? 1 : 0.55,
-              transition: "opacity var(--d-color) linear",
-            }}
-          />
-        );
-      })}
+      {THEMES.map((theme) => (
+        <input
+          key={theme.label}
+          type="radio"
+          name={name}
+          // Firefox restores a radio across a reload, and the palette is not
+          // stored in the radio.
+          autoComplete="off"
+          checked={theme.id === active}
+          aria-label={theme.label}
+          title={theme.label}
+          onChange={() => {
+            pick(theme.id);
+          }}
+          style={{ color: theme.swatch }}
+        />
+      ))}
     </div>
   );
 }

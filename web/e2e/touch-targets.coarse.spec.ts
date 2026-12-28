@@ -182,7 +182,7 @@ test.describe("targets a finger has to hit", () => {
       test(`the footer stays inside ${path} at ${String(width)}`, async ({ page }) => {
         await page.setViewportSize({ width, height: 844 });
         await page.goto(path);
-        const swatches = page.locator("footer .theme-row [role='radio']");
+        const swatches = page.locator("footer .theme-row input");
         await expect(swatches).toHaveCount(7);
 
         const size = await page.evaluate(() => ({

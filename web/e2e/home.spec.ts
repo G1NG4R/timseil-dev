@@ -1,5 +1,5 @@
 /**
- * The homepage, at the seven widths.
+ * The homepage, at the checked widths.
  *
  * THE SHEET STATES ONE TEST AND THIS FILE OPENS WITH IT: "die vier Marker
  * müssen auf der Seite in aufsteigender Reihenfolge stehen. Das ist der ganze
@@ -421,10 +421,10 @@ test.describe("the page as a whole", () => {
  */
 test.describe("what a mouse has to hit", () => {
   test("the theme swatches are 24 apart, centre to centre", async ({ page }) => {
-    const boxes = await page.locator(".theme-row [role='radio']").evaluateAll((els) =>
+    const boxes = await page.locator(".theme-row input").evaluateAll((els) =>
       els.map((el) => {
         const box = el.getBoundingClientRect();
-        return { centre: box.x + box.width / 2, width: box.width };
+        return { centre: box.x + box.width / 2, width: box.width, height: box.height };
       }),
     );
 
@@ -433,16 +433,68 @@ test.describe("what a mouse has to hit", () => {
     // without measuring anything, which is the shape H2b found four times.
     expect(boxes, "no theme swatches to measure").toHaveLength(7);
 
+    for (const box of boxes) {
+      expect(box.width).toBeGreaterThanOrEqual(24);
+      expect(box.height).toBeGreaterThanOrEqual(24);
+    }
+
     for (let i = 1; i < boxes.length; i++) {
       const offset = boxes[i].centre - boxes[i - 1].centre;
-      // WCAG 2.2 AA 2.5.8: a target under 24 x 24 passes when its centre is at
-      // least 24 from every adjacent target's. These are 11 wide by design —
-      // the Chrome sheet draws them that way — so the offset is what has to
-      // carry it.
+      // Under 24 two neighbours would overlap, and the later one in the document
+      // would take the other's clicks.
       expect(
         offset,
         `swatch ${String(i)} sits ${String(offset)} from its neighbour's centre`,
       ).toBeGreaterThanOrEqual(24);
     }
+  });
+
+  // The swatch is drawn 11 wide, so a click this far from its centre lands
+  // beside the drawing and only the box around it can answer.
+  test("a click beside the drawn swatch still chooses it", async ({ page }) => {
+    const amber = page.getByRole("radio", { name: "Amber CRT" });
+    await amber.click({ position: { x: 2, y: 2 } });
+    await expect(amber).toBeChecked();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "amber");
+  });
+});
+
+// #554. The role promises one tab stop and arrow keys that move the choice.
+test.describe("the colour scheme on a keyboard", () => {
+  test("the arrow keys move the choice, and the page follows", async ({ page }) => {
+    const html = page.locator("html");
+    const radio = (name: string) => page.getByRole("radio", { name });
+
+    await radio("Terminal Noir").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(radio("Catppuccin Mocha")).toBeFocused();
+    await expect(radio("Catppuccin Mocha")).toBeChecked();
+    await expect(html).toHaveAttribute("data-theme", "mocha");
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(radio("Terminal Noir")).toBeChecked();
+    await expect(html).not.toHaveAttribute("data-theme");
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(radio("Gruvbox Light")).toBeChecked();
+    await expect(html).toHaveAttribute("data-theme", "gruvbox");
+
+    await page.reload();
+    await expect(radio("Gruvbox Light")).toBeChecked();
+    await expect(html).toHaveAttribute("data-theme", "gruvbox");
+  });
+
+  test("the group is one tab stop, at the chosen scheme", async ({ page }) => {
+    const row = page.locator(".theme-row");
+    const inRow = () => row.evaluate((el) => el.contains(document.activeElement));
+
+    await page.getByRole("radio", { name: "Tokyo Night" }).click();
+    await page.keyboard.press("Tab");
+    expect(await inRow(), "tab stays in the group").toBe(false);
+
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("radio", { name: "Tokyo Night" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    expect(await inRow(), "shift+tab stays in the group").toBe(false);
   });
 });

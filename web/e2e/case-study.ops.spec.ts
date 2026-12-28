@@ -6,7 +6,7 @@
  * the two tests that used to loop over a pair now name one. It was `.02` for the
  * three hours between that phase and the addendum that put `.01 PROBLEM` back.
  *
- * NO SUFFIX, so this file runs at all seven widths, the same as
+ * NO SUFFIX, so this file runs at every checked width, the same as
  * `case-study.build.spec.ts` and for the same reason: every rule below has a
  * width at which it is the interesting one. Measurements against a drawing live
  * in `case-study.sheet.spec.ts`, which runs at the three widths that have one.

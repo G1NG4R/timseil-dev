@@ -53,7 +53,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
 #
 # Nothing is installed on top. If a future phase seems to need a package here,
 # what it actually needs is a different base image and an ADR saying so.
-FROM gcr.io/distroless/static:nonroot@sha256:18f4cc26c9ffa7f20a359298be7deadac5c607c8e03a02b8119f1a5fc2f82c99
+FROM gcr.io/distroless/static:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 COPY --from=build /out/api /api
 
