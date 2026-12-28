@@ -138,7 +138,7 @@ Datenbranch statt über einen Endpoint. Steht als Fundstück im `backlog.md`.
 
 **Abnahme in M3:** `nmap` von außen zeigt ausschließlich 22, 80, 443.
 Dieses Diagramm ist die Vorlage für das Threat Model (STRIDE über die Container),
-das **vor** L2 entsteht — davor gebaut steuert es die Härtung, danach
+das in L2 entsteht, **vor** L3 — davor gebaut steuert es die Härtung, danach
 dokumentiert es nur, was ohnehin passiert ist.
 
 ## Das Risiko, das dieser Schnitt erzeugt
